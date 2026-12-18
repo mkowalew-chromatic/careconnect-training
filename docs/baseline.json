@@ -1,0 +1,10 @@
+{
+  "id": "careconnect-1.0.0",
+  "repository": "careconnect-training",
+  "workItems": "docs/product/backlog.md",
+  "stories": [
+    "apps/ehr/src/components/AppointmentRow/AppointmentRow.stories.tsx",
+    "apps/portal/src/components/AppointmentSummaryCard/AppointmentSummaryCard.stories.tsx"
+  ],
+  "sharedControl": "packages/design-system/src/components/Button/Button.css"
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@careconnect/portal-mobile",
+  "version": "1.0.4",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "build": "expo export --platform ios --platform android --output-dir dist",
+    "typecheck": "tsc --noEmit",
+    "storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --clear",
+    "storybook:ios": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --clear --ios",
+    "storybook:android": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start --clear --android",
+    "build-native-storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED=true expo export --platform ios --platform android --output-dir storybook-static"
+  },
+  "dependencies": {
+    "decode-uri-component": "0.5.1",
+    "@careconnect/api-client": "*",
+    "@careconnect/design-system-native": "*",
+    "@careconnect/types": "*",
+    "expo": "~57.0.34",
+    "expo-constants": "~57.0.25",
+    "expo-linking": "~57.0.14",
+    "expo-router": "~57.0.32",
+    "expo-secure-store": "~57.0.4",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1",
+    "@react-native-async-storage/async-storage": "2.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "typescript": "^5.9.3",
+    "@gorhom/bottom-sheet": "^5.2.6",
+    "@storybook/addon-ondevice-actions": "11.0.1",
+    "@storybook/react-native": "11.0.1",
+    "cross-env": "^10.1.0",
+    "storybook": "11.0.7"
+  },
+  "nx": {
+    "tags": [
+      "project:portal-mobile"
+    ]
+  }
+}

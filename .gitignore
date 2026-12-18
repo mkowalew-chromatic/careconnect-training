@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+storybook-static/
+.nx/
+# Cache files from checkouts built before the Nx migration
+.turbo/
+
+# Packed tarballs
+*.tgz
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local env overrides
+.env
+.env.local
+
+# Local agent notes
+CLAUDE.md
+
+# Runtime data (SQLite, uploads)
+data/
+
+# TypeScript incremental build output
+*.tsbuildinfo
+
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+backups/
+.husky/_/

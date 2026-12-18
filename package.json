@@ -1,0 +1,82 @@
+{
+  "name": "careconnect-training",
+  "private": true,
+  "description": "CareConnect training app with an EHR, web portal and Expo patient portal",
+  "packageManager": "npm@11.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "nx run-many -t dev --projects=@careconnect/api,@careconnect/ehr,@careconnect/portal --parallel=3",
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck",
+    "api:dev": "npm run dev --workspace=@careconnect/api",
+    "ehr:dev": "npm run dev --workspace=@careconnect/ehr",
+    "portal:dev": "npm run dev --workspace=@careconnect/portal",
+    "ds:build": "npm run build --workspace=@careconnect/design-system",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "storybook": "nx run @careconnect/design-system:storybook",
+    "build-storybook": "nx run-many -t build-storybook --parallel=2",
+    "lint": "nx show projects --json && eslint . --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "graph": "nx graph",
+    "affected": "nx affected -t typecheck build build-storybook build-native-storybook",
+    "storybook:ehr": "nx run @careconnect/ehr:storybook",
+    "storybook:portal": "nx run @careconnect/portal:storybook",
+    "storybook:mobile": "npm run storybook --workspace=@careconnect/portal-mobile",
+    "db:reset": "npm run build -w @careconnect/types && npm run db:reset -w @careconnect/api",
+    "db:seed": "npm run build -w @careconnect/types && npm run db:seed -w @careconnect/api",
+    "tokens": "npm run generate -w @careconnect/design-tokens",
+    "tokens:check": "npm run check -w @careconnect/design-tokens",
+    "prepare": "husky",
+    "security:secrets": "secretlint \"**/*\"",
+    "security:check": "npm run security:secrets && npm audit --audit-level=high",
+    "quality": "npm run tokens:check && npm run format:check && npm run lint",
+    "verify": "npm run quality && nx run-many -t typecheck build build-storybook build-native-storybook --parallel=3 && npm run security:check",
+    "build-storybook:mobile": "nx run @careconnect/portal-mobile:build-native-storybook"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10",
+    "@nx/devkit": "24.1.1",
+    "@nx/eslint-plugin": "24.1.1",
+    "eslint": "^10",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7",
+    "eslint-plugin-security": "^3",
+    "husky": "^9",
+    "lint-staged": "^16",
+    "nx": "24.1.1",
+    "prettier": "^3",
+    "secretlint": "^14.1.0",
+    "storybook": "11.0.7",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,cjs,mjs}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write --ignore-unknown"
+    ],
+    "*.{json,css,md,yml}": "prettier --write --ignore-unknown",
+    "*": "secretlint --no-glob"
+  },
+  "overrides": {
+    "qs": "6.17.2",
+    "decode-uri-component": "0.5.1"
+  },
+  "allowScripts": {
+    "nx@24.1.1": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": false
+  }
+}

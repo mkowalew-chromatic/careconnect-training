@@ -1,0 +1,70 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/instrument-sans/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@careconnect/design-tokens/tokens.css';
+@import './theme-dark.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--cc-font-body);
+  font-size: var(--cc-text-base);
+  color: var(--cc-text);
+  background: var(--cc-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cc-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Layout utilities */
+.cc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-4, 16px);
+}
+
+.cc-stack--sm {
+  gap: var(--cc-space-2, 8px);
+}
+.cc-stack--lg {
+  gap: var(--cc-space-6, 24px);
+}
+
+.cc-grid-auto {
+  display: grid;
+  gap: var(--cc-space-4, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.cc-grid-auto--2 {
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}
+.cc-grid-auto--4 {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.cc-page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--cc-space-8, 48px);
+  min-height: 120px;
+}
