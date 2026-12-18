@@ -1,0 +1,29 @@
+/* Dark mode overrides the base design tokens for the web clients. */
+
+[data-theme='dark'] {
+  --cc-primary-subtle: #12383a;
+  --cc-accent-subtle: #3a2620;
+
+  --cc-primary-text: #14adb3;
+  --cc-success-text: #2faf9f;
+  --cc-warning-text: #e9c46a;
+  --cc-error-text: #e97e63;
+  --cc-info-text: #71a2c0;
+
+  --cc-success-subtle: #12302c;
+  --cc-warning-subtle: #33291a;
+  --cc-error-subtle: #3a2620;
+  --cc-info-subtle: #172b3a;
+
+  --cc-bg: #0f1720;
+  --cc-bg-elevated: #17212b;
+  --cc-bg-muted: #1f2a36;
+  --cc-border: #2c3a48;
+  --cc-border-strong: #3e4e5e;
+
+  --cc-text: #e6edf3;
+  --cc-text-secondary: #a9b4c0;
+  --cc-text-muted: #939da8;
+
+  color-scheme: dark;
+}

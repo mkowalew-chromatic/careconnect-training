@@ -1,0 +1,21 @@
+# Expo
+.expo/
+dist/
+
+# Generated native projects (expo prebuild)
+/ios
+/android
+
+# Metro
+.metro-health-check*
+
+# Native signing material
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+.env*.local
+*.tsbuildinfo

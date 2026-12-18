@@ -1,0 +1,39 @@
+{
+  "name": "@careconnect/design-system-native",
+  "version": "1.1.1",
+  "private": true,
+  "description": "CareConnect's React Native component library \u2014 the native counterpart of @careconnect/design-system, built on the same tokens",
+  "license": "MIT",
+  "author": "mkowalew-chromatic",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-native": ">=0.80.0",
+    "react-native-safe-area-context": ">=5.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "expo": "~57.0.34",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "typescript": "^5.9.3",
+    "@storybook/react-native": "11.0.1"
+  },
+  "nx": {
+    "tags": [
+      "project:design-system-native"
+    ]
+  },
+  "dependencies": {
+    "@careconnect/design-tokens": "*"
+  }
+}

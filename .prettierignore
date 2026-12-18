@@ -1,0 +1,12 @@
+**/dist/
+**/storybook-static/
+**/node_modules/
+**/data/
+**/CHANGELOG.md
+**/.expo/
+.nx/
+.husky/_/
+package-lock.json
+apps/portal-mobile/.rnstorybook/storybook.requires.ts
+packages/design-tokens/index.ts
+packages/design-tokens/tokens.css
