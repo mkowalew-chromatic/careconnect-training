@@ -77,7 +77,7 @@
     "storybook-addon-pseudo-states": "11.0.7",
     "typescript": "^5.9.3",
     "vite": "^6.4.3",
-    "vite-plugin-dts": "^5.0.3"
+    "vite-plugin-dts": "^5.1.2"
   },
   "nx": {
     "tags": [
