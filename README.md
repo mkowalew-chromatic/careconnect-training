@@ -18,7 +18,7 @@ flowchart TD
   A --> D[(Local SQLite database)]
 ```
 
-Try a change to the web Button. Compare the staff appointment row with the portal appointment summary. The native Button has its own implementation, so a web CSS change should leave it alone. A shared token change calls for a separate native check. See [who reviews the change](docs/engineering.md) and [how to check it](docs/quality.md).
+Try a change to the web Button. Compare the staff appointment row with the portal appointment summary. The native Button has its own implementation, so a web CSS change should leave it alone. A shared token change calls for a separate native check. See [how a change ships](docs/sdlc.md), [who reviews the change](docs/engineering.md) and [how to check it](docs/quality.md).
 
 ## Explore Storybook
 

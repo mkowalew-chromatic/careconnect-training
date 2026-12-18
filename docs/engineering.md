@@ -21,6 +21,8 @@ These are review responsibilities. GitHub routes requests to the repository main
 
 ## From requirement to review
 
+The [lifecycle map](sdlc.md) shows every step and gate from backlog item to changelog.
+
 1. Pick a [product item](product/backlog.md). Identify the owner, affected clients and acceptance states. Start from a clean copy and use a short-lived branch once the repository has a commit.
 2. Inspect the [component guide](../DESIGN-SYSTEM.md) and existing stories before adding a control. Record the closest existing pattern and why it works or falls short. Apply the same rule to generated code. A human author checks the diff and owns its behavior.
 3. Attach the design reference or a dimensioned description. Show the intended state and a neighboring state that must stay unchanged. For shared components, include a real consumer in each affected app.
