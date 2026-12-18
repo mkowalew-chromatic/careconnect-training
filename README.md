@@ -2,6 +2,24 @@
 
 Use CareConnect to practice Storybook and set up Chromatic yourself. The stories run locally with sample data. You can start without the clinic API or a Chromatic account.
 
+## Meet the customer
+
+CareConnect is a fictional outpatient software company. Staff schedule a visit in the EHR. Patients check their next visit in the web portal or Expo app. Each learner runs an independent copy of the clinic with synthetic data.
+
+```mermaid
+flowchart TD
+  T[Shared design tokens] --> W[Web design system]
+  T --> N[Native design system]
+  W --> E[Staff EHR]
+  W --> P[Patient portal]
+  N --> M[Expo patient app]
+  E & P & M --> C[Shared API client]
+  C --> A[Clinic API]
+  A --> D[(Local SQLite database)]
+```
+
+Try a change to the web Button. Compare the staff appointment row with the portal appointment summary. The native Button has its own implementation, so a web CSS change should leave it alone. A shared token change calls for a separate native check. See [who reviews the change](docs/engineering.md) and [how to check it](docs/quality.md).
+
 ## Explore Storybook
 
 All four explorers use Storybook 11. Run one command per terminal.
