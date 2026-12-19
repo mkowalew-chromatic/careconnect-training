@@ -14,8 +14,27 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@expo/*'
         update-types: ['version-update:semver-major']
+      # Native libraries whose exact versions the Expo SDK chooses
+      # (expo/bundledNativeModules.json). Any bump outside an SDK upgrade can
+      # break native builds even when the JavaScript bundle still builds.
       - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@react-native-async-storage/*'
+      # React must match the version React Native ships with; web and native
+      # share one React, so it moves with the SDK as well.
+      - dependency-name: 'react'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Vite majors need their plugins upgraded together (for example
+      # @vitejs/plugin-react 6 requires Vite 8), so they are done on purpose.
+      - dependency-name: 'vite'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitejs/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
     groups:
       expo:
         patterns: ['expo', 'expo-*', '@expo/*']
