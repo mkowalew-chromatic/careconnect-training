@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { api, type Appointment, type Patient } from '@careconnect/api-client';
-import { Badge, EmptyState, PageContainer, PageLoading, appointmentStatusBadge } from '@careconnect/design-system';
-import { dobWithAge, fullName, localDateKey, parseTime, sexLabel, statusLabel } from './format';
+import { EmptyState, PageLoading } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
+import { PatientBanner, type PatientBannerProps } from '../PatientBanner';
+import { ageFromDob, formatDob, fullName, localDateKey, parseTime, sexLabel, statusLabel } from './format';
 import { LoadError, errorText, isNotFound } from './LoadError';
 import './frontdesk.css';
 import { usePageTitle } from '../../shell/usePageTitle';
@@ -135,25 +137,32 @@ export function PatientChartLayout({
             </>
           )}
         </nav>
-        <header className="cc-chart__header">
-          <div className="cc-chart__identity">
-            <h1 className="cc-chart__name">{fullName(patient)}</h1>
-            <p className="cc-chart__meta">
-              {[patient.mrn, `DOB ${dobWithAge(patient.dateOfBirth)}`, sexLabel(patient.gender), patient.phone]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-            {todaysVisit && (
-              <p className="cc-chart__today">
-                <Badge variant={appointmentStatusBadge(todaysVisit.status)} dot>
-                  {statusLabel(todaysVisit.status)}
-                </Badge>
-                <Link to={`/visit/${todaysVisit.id}`}>Today’s visit: {todaysVisit.reasonForVisit}</Link>
-              </p>
-            )}
-          </div>
-          {actions && <div className="cc-chart__actions">{actions}</div>}
-        </header>
+        <PatientBanner
+          className="cc-chart__banner"
+          headingLevel="h1"
+          name={fullName(patient)}
+          mrn={patient.mrn ?? '—'}
+          dob={formatDob(patient.dateOfBirth)}
+          age={ageFromDob(patient.dateOfBirth) ?? 0}
+          sex={sexLabel(patient.gender)}
+          status={todaysVisit ? (todaysVisit.status as PatientBannerProps['status']) : null}
+          statusLabel={todaysVisit ? statusLabel(todaysVisit.status) : undefined}
+          details={
+            <>
+              {patient.phone && (
+                <span>
+                  <span className="cc-chart__detail-label">Phone</span> {patient.phone}
+                </span>
+              )}
+              {todaysVisit && (
+                <Link className="cc-chart__today-link" to={`/visit/${todaysVisit.id}`}>
+                  Today’s visit: {todaysVisit.reasonForVisit}
+                </Link>
+              )}
+            </>
+          }
+          actions={actions}
+        />
         <nav aria-label="Chart sections" className="cc-chart__nav">
           {SECTIONS.map((s) => (
             <NavLink key={s.key} to={s.path(id)} end className="cc-chart__nav-link">

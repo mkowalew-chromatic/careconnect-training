@@ -13,7 +13,7 @@ type Story = StoryObj<typeof PatientBanner>;
 export const ActiveEncounter: Story = {
   args: {
     name: 'Alice Smith',
-    mrn: 'MRN-10482',
+    mrn: 'CC-010482',
     dob: '03/14/1985',
     age: 41,
     sex: 'Female',
@@ -36,6 +36,8 @@ export const WithAllergyBand: Story = {
     headingLevel: 'h1',
     alerts: [],
     statusLabel: 'Note in progress',
+    insurance: 'Lakeshore Health Plan · PPO',
+    pcp: 'Dr. Maya Chen',
     details: <span>Visit reason: sore throat and fever for 3 days</span>,
     allergies: {
       status: 'recorded',
@@ -53,4 +55,24 @@ export const NoKnownDrugAllergies: Story = {
 
 export const AllergiesNotRecorded: Story = {
   args: { ...ActiveEncounter.args, alerts: [], allergies: { status: 'unrecorded', entries: [] } },
+};
+
+/** CC-103: a very long synthetic name wraps instead of pushing the actions off; the title repeats it in full. */
+export const LongPatientName: Story = {
+  args: {
+    ...WithAllergyBand.args,
+    name: 'Maximiliana Alexandrina Featherstonehaugh-Vanderberg-Okonkwo',
+  },
+};
+
+/** CC-103 at phone width: the actions drop below the identity fields and stay reachable. */
+export const LongPatientNameNarrow: Story = {
+  args: LongPatientName.args,
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 380 }}>
+        <Story />
+      </div>
+    ),
+  ],
 };

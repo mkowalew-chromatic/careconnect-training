@@ -7,11 +7,11 @@ import {
   type DataGridColumn,
   EmptyState,
   Input,
-  PageContainer,
   PageLoading,
   Pagination,
   PatientAvatar,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { AddPatientDialog } from '../components/Dialogs';
 import { LoadError, errorText } from '../components/frontdesk/LoadError';
 import { dobWithAge, sexLabel } from '../components/frontdesk/format';
@@ -74,7 +74,7 @@ export function PatientsPage() {
     {
       id: 'mrn',
       header: 'MRN',
-      accessor: (p) => <span className="cc-board__num">{p.mrn ?? '—'}</span>,
+      accessor: (p) => <span className="cc-board__mrn">{p.mrn ?? '—'}</span>,
       sortValue: (p) => p.mrn ?? '',
     },
     {

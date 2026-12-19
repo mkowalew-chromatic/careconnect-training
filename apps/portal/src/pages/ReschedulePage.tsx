@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, type TimeSlot } from '@careconnect/api-client';
-import { Alert, Button, Card, CardContent, PageLoading } from '@careconnect/design-system';
+import { Alert, Button, PageLoading } from '@careconnect/design-system';
 import { LoadError } from '../components/LoadError';
 import { PortalPage } from '../components/PortalPage';
 import { TimeSlotPicker } from '../components/TimeSlotPicker';
 import { errorMessage } from '../lib/errors';
+import { PortalIcon } from '../components/PortalIcon';
 
 const slotLabel = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
@@ -65,15 +66,14 @@ export function ReschedulePage() {
     >
       {loadError && <LoadError what="available times" message={loadError} onRetry={load} />}
       {!loadError && !slots && <PageLoading label="Loading available times" />}
-      {slots && (
-        <Card padding="lg">
-          <CardContent>
-            <TimeSlotPicker slots={slots} selectedId={selected?.id} onSelect={setSelected} />
-          </CardContent>
-        </Card>
-      )}
-      <p className="portal-muted" role="status">
-        {selected ? `New time: ${slotLabel.format(new Date(selected.startTime))} with ${selected.provider}` : ''}
+      {slots && <TimeSlotPicker slots={slots} selectedId={selected?.id} onSelect={setSelected} />}
+      <p className={`portal-selection${selected ? ' portal-selection--set' : ''}`} role="status">
+        {selected && (
+          <>
+            <PortalIcon name="check" />
+            {`New time: ${slotLabel.format(new Date(selected.startTime))} with ${selected.provider}`}
+          </>
+        )}
       </p>
       {error && (
         <Alert variant="error" title="Visit not rescheduled">

@@ -118,24 +118,44 @@ export function CommandPalette({
       role="presentation"
     >
       <div ref={dialogRef} className="cc-command-palette" role="dialog" aria-modal="true" aria-label={label}>
-        <input
-          className="cc-command-palette__input"
-          role="combobox"
-          aria-label={label}
-          aria-expanded={ordered.length > 0}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={ordered[activeIndex] ? optionId(activeIndex) : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={placeholder}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            onQueryChange?.(e.target.value);
-          }}
-          onKeyDown={onKeyDown}
-        />
+        <div className="cc-command-palette__search">
+          <svg
+            className="cc-command-palette__search-icon"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <input
+            className="cc-command-palette__input"
+            role="combobox"
+            aria-label={label}
+            aria-expanded={ordered.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={ordered[activeIndex] ? optionId(activeIndex) : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={placeholder}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              onQueryChange?.(e.target.value);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <kbd className="cc-command-palette__esc">Esc</kbd>
+        </div>
         <div ref={listRef} className="cc-command-palette__results" id={listId} role="listbox" aria-label="Results">
           {groups.map((group, groupIndex) => (
             <div key={group} role="group" aria-labelledby={`${listId}-group-${groupIndex}`}>
@@ -157,9 +177,16 @@ export function CommandPalette({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => select(item)}
                   >
-                    <span className="cc-command-palette__item-label">{item.label}</span>
-                    {item.description && (
-                      <span className="cc-command-palette__item-description">{item.description}</span>
+                    <span className="cc-command-palette__item-text">
+                      <span className="cc-command-palette__item-label">{item.label}</span>
+                      {item.description && (
+                        <span className="cc-command-palette__item-description">{item.description}</span>
+                      )}
+                    </span>
+                    {idx === activeIndex && (
+                      <kbd className="cc-command-palette__enter" aria-hidden="true">
+                        Enter
+                      </kbd>
                     )}
                   </div>
                 ),

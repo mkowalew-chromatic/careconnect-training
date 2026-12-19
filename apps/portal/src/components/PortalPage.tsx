@@ -12,13 +12,16 @@ export interface PortalPageProps {
   children: ReactNode;
 }
 
-/** Every signed-in page: one content width, one header, one vertical rhythm. */
+/**
+ * Every signed-in page: one content width, one header, one vertical rhythm. The header is the
+ * sentence-case headline alone (no area tile beside it), so one thing leads each page.
+ */
 export function PortalPage({ title, subtitle, actions, breadcrumbs, lead, children }: PortalPageProps) {
   return (
     <PageContainer as="div">
       {lead}
       <PageHeader title={title} subtitle={subtitle} actions={actions} breadcrumbs={breadcrumbs} />
-      <div className="cc-stack">{children}</div>
+      <div className="cc-stack cc-stack--lg">{children}</div>
     </PageContainer>
   );
 }

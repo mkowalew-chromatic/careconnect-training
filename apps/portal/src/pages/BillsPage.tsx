@@ -2,30 +2,18 @@ import { useEffect, useState } from 'react';
 import { api, type PortalBillingSummary } from '@careconnect/api-client';
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
-  Divider,
   EmptyState,
   Input,
   PageLoading,
   Select,
-  StatCard,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { BillingSummary, ClaimsTable, PaymentsTable, formatMoney } from '../components/Billing';
 import { PortalPage } from '../components/PortalPage';
 import { errorMessage } from '../lib/errors';
-
-function formatMoney(n: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
-}
 
 export function BillsPage() {
   const { push: toast } = useToast();
@@ -84,21 +72,17 @@ export function BillsPage() {
   const balance = billing?.balance ?? 0;
 
   return (
-    <PortalPage title="Bills and payments" subtitle="View balances and pay online">
+    <PortalPage title="Billing" subtitle="Your balance, claims and payments.">
       {error && <Alert variant="error">{error}</Alert>}
-      <div className="cc-grid-auto cc-grid-auto--2">
-        <StatCard label="Balance due" value={formatMoney(balance)} />
-        <StatCard label="Open claims" value={billing?.claims.filter((c) => c.status !== 'paid').length ?? 0} />
-      </div>
+      <BillingSummary
+        balance={balance}
+        openClaims={billing?.claims.filter((c) => c.status !== 'paid').length ?? 0}
+        onPay={showPayForm ? undefined : () => setShowPayForm(true)}
+      />
       {balance > 0 && (
         <Alert variant="info">
           Demo payments are simulated — no real card is charged. Payments update your account balance immediately.
         </Alert>
-      )}
-      {balance > 0 && !showPayForm && (
-        <Button variant="primary" onClick={() => setShowPayForm(true)}>
-          Pay balance
-        </Button>
       )}
       {showPayForm && (
         <Card padding="lg">
@@ -135,68 +119,24 @@ export function BillsPage() {
                 <Button variant="ghost" onClick={() => setShowPayForm(false)}>
                   Cancel
                 </Button>
-                <Button variant="primary" disabled={paying} onClick={pay}>
-                  {paying ? 'Processing…' : 'Submit payment'}
+                <Button variant="primary" loading={paying} onClick={pay}>
+                  Submit payment
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
-      <Divider />
       <h2 className="portal-section-title">Claims</h2>
       {!billing?.claims.length ? (
         <EmptyState title="No claims" description="Insurance claims from your visits will appear here." />
       ) : (
-        <Card padding="none">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeader>Date</TableHeader>
-                <TableHeader>Payer</TableHeader>
-                <TableHeader>Amount</TableHeader>
-                <TableHeader>Status</TableHeader>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {billing.claims.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell>{new Date(c.submittedAt ?? c.createdAt).toLocaleDateString()}</TableCell>
-                  <TableCell>{c.payerName ?? '—'}</TableCell>
-                  <TableCell>{formatMoney(c.totalAmount)}</TableCell>
-                  <TableCell>
-                    <Badge variant="default">{c.status}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+        <ClaimsTable billing={billing} />
       )}
       {billing && billing.recentPayments.length > 0 && (
         <>
-          <Divider />
           <h2 className="portal-section-title">Payment history</h2>
-          <Card padding="none">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableHeader>Date</TableHeader>
-                  <TableHeader>Amount</TableHeader>
-                  <TableHeader>Method</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {billing.recentPayments.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>{p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '—'}</TableCell>
-                    <TableCell>{formatMoney(p.amount)}</TableCell>
-                    <TableCell>{p.method ?? '—'}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
+          <PaymentsTable billing={billing} />
         </>
       )}
     </PortalPage>

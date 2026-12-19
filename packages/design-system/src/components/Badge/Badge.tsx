@@ -30,9 +30,8 @@ export function appointmentStatusBadge(status: string): BadgeVariant {
   return map[status] ?? 'default';
 }
 
+/** Turns a status key such as `in-office` into a sentence-case label ("In office"). */
 export function formatStatusLabel(status: string): string {
-  return status
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
+  const words = status.split('-').join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

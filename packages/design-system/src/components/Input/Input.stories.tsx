@@ -13,11 +13,11 @@ export default meta;
 type Story = StoryObj<typeof Input>;
 
 export const Default: Story = {
-  args: { label: 'Patient Name', placeholder: 'Search patients...' },
+  args: { label: 'Patient name', placeholder: 'Search patients...' },
 };
 
 export const WithError: Story = {
-  args: { label: 'Phone Number', error: 'Invalid phone number format', defaultValue: '123' },
+  args: { label: 'Phone number', error: 'Invalid phone number format', defaultValue: '123' },
 };
 
 export const SelectField: Story = {
@@ -34,18 +34,18 @@ export const SelectField: Story = {
 };
 
 export const Focus: Story = {
-  args: { label: 'Patient Name', placeholder: 'Search patients...' },
+  args: { label: 'Patient name', placeholder: 'Search patients...' },
   parameters: { pseudo: { focusWithin: '.cc-input__container' } },
 };
 
 export const Disabled: Story = {
-  args: { label: 'Patient Name', placeholder: 'Search patients...', disabled: true },
+  args: { label: 'Patient name', placeholder: 'Search patients...', disabled: true },
 };
 
 export const TypesIntoField: Story = {
-  args: { label: 'Patient Name', placeholder: 'Search patients...', onChange: fn() },
+  args: { label: 'Patient name', placeholder: 'Search patients...', onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
-    const input = canvas.getByLabelText('Patient Name');
+    const input = canvas.getByLabelText('Patient name');
     await userEvent.type(input, 'Alice Smith');
     await expect(input).toHaveValue('Alice Smith');
     await expect(args.onChange).toHaveBeenCalledTimes('Alice Smith'.length);

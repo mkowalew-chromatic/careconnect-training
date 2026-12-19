@@ -62,3 +62,25 @@ export const StacksOnClick: Story = {
     await expect(canvas.getAllByRole('status')[1]).toHaveTextContent('Claim rejected');
   },
 };
+
+/**
+ * Every tone at rest. `initialToasts` renders them from the first frame and they never time out,
+ * so the snapshot is deterministic; the entrance slide is a CSS animation Chromatic captures at its end.
+ */
+export const AllVariants: Story = {
+  decorators: [
+    (Story) => (
+      <ToastProvider
+        initialToasts={[
+          { id: 'a', message: 'Lab result filed to Alice Smith’s chart', variant: 'info' },
+          { id: 'b', message: 'Patient checked in', variant: 'success' },
+          { id: 'c', message: 'Prior auth expiring in 3 days', variant: 'warning' },
+          { id: 'd', message: 'Claim CLM-9014 rejected by payer', variant: 'error' },
+        ]}
+      >
+        <Story />
+      </ToastProvider>
+    ),
+  ],
+  render: () => <div style={{ minHeight: 320 }} />,
+};

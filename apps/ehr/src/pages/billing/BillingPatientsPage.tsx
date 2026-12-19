@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@careconnect/api-client';
-import {
-  Input,
-  PageContainer,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@careconnect/design-system';
+import { Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
 import { LoadState, Section, formatCurrency, formatDate, useLoad } from '../../components/backoffice';
 
 export function BillingPatientsPage() {
@@ -72,7 +64,7 @@ export function BillingPatientsPage() {
                         {p.firstName} {p.lastName}
                       </Link>
                     </TableCell>
-                    <TableCell className="bo-nowrap bo-tabular">{p.mrn ?? '—'}</TableCell>
+                    <TableCell className="bo-nowrap bo-mono">{p.mrn ?? '—'}</TableCell>
                     <TableCell className="bo-nowrap">{formatDate(p.dateOfBirth)}</TableCell>
                     <TableCell className="bo-num">
                       {p.balance > 0 ? (

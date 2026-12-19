@@ -1,5 +1,13 @@
 import clsx from 'clsx';
-import { useId, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import './Tabs.css';
 
 export interface TabItem {
@@ -34,6 +42,29 @@ export function Tabs({ tabs, activeTab, onChange, variant = 'default', label, id
     0,
     tabs.findIndex((t) => t.id === activeTab),
   );
+  const activeId = tabs[activeIndex]?.id;
+  // The indicator slides between tabs. It mounts only once measured, so the first paint never animates.
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || activeId === undefined) return;
+    const measure = () => {
+      const tab = list.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(activeId)}"]`);
+      if (!tab) return;
+      setIndicator((prev) =>
+        prev && prev.left === tab.offsetLeft && prev.width === tab.offsetWidth
+          ? prev
+          : { left: tab.offsetLeft, width: tab.offsetWidth },
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    list.querySelectorAll('[role="tab"]').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [activeId, tabs]);
 
   const focusTab = (index: number) => {
     const next = tabs[(index + tabs.length) % tabs.length];
@@ -79,11 +110,20 @@ export function Tabs({ tabs, activeTab, onChange, variant = 'default', label, id
             className={clsx('cc-tabs__tab', selected && 'cc-tabs__tab--active')}
             onClick={() => onChange(tab.id)}
           >
-            {tab.label}
-            {tab.count !== undefined && <span className="cc-tabs__count">{tab.count}</span>}
+            <span className="cc-tabs__inner">
+              {tab.label}
+              {tab.count !== undefined && <span className="cc-tabs__count">{tab.count}</span>}
+            </span>
           </button>
         );
       })}
+      {indicator && (
+        <span
+          className="cc-tabs__indicator"
+          aria-hidden
+          style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}
+        />
+      )}
     </div>
   );
 }

@@ -85,9 +85,33 @@ simulator prerequisites, phones, and custom API ports.
 - Use `billing@example.com` to practice claims, ERAs, and patient balances. Sign in as `manager@example.com` to see the read-only Billing view.
 - Open the patient’s visits or messages in Expo to see changes saved by the web apps during the session.
 
-Other seeded staff accounts include `staff@example.com`,
-`dr.chen@example.com`, and `dr.torres@example.com`. The second seeded patient
-is `bob.johnson@example.com`. Use fictitious data for practice.
+Other seeded staff accounts include `staff@example.com` and three clinicians:
+`dr.chen@example.com` (Dr. Maya Chen, family medicine), `dr.torres@example.com`
+(Dr. Samuel Okafor, cardiology; the login predates his name) and
+`dr.raman@example.com` (Dr. Priya Raman, endocrinology). The second seeded
+patient is `bob.johnson@example.com`. Use fictitious data for practice.
+
+### Alice’s story
+
+Seed dates are relative to the moment the database is created, so a fresh seed
+always tells the same story:
+
+- Her next visit is a lipid panel review with Dr. Maya Chen in four days. Her
+  intake paperwork for it is partly done: contact details submitted, medical
+  history started, insurance and consent still to do.
+- Her lipid panel from last week came back with LDL at 142 mg/dL, and Dr. Chen
+  sent an unread message about it four days ago.
+- Dr. Chen asked Dr. Samuel Okafor (cardiology) to look at the result. He
+  messaged Alice three days ago that her heart risk is low and no cardiology
+  visit is needed; she has read it and replied.
+- About five months ago she saw Dr. Priya Raman (endocrinology) for an A1C
+  screening because of a family history of diabetes. Her A1C was a normal 5.5%.
+- Lisinopril 10 mg, sent to Riverbend Pharmacy three weeks ago, runs out five
+  days after the visit and has two refills left.
+- She owes a $45.00 copay from her last blood pressure follow-up.
+
+Every patient, clinician, payer (such as Lakeshore Health Plan), pharmacy and
+reference lab (such as Northfield Reference Lab) in the seed is fictional.
 
 ## Start with fresh demo data
 

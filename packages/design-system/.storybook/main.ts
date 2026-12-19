@@ -15,6 +15,9 @@ const config: StorybookConfig = {
     '@storybook/addon-themes',
     'storybook-addon-pseudo-states',
   ].map(getAbsolutePath),
+  // Storybook-only: the portal's licensed stand-in photos (with their provenance sidecars), so
+  // stories such as LoginScreen can show a photo without the library shipping any.
+  staticDirs: [{ from: '../../../apps/portal/src/assets/photos', to: '/photos' }],
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},

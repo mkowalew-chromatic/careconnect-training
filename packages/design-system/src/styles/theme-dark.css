@@ -1,29 +1,61 @@
-/* Dark mode overrides the base design tokens for the web clients. */
+/*
+ * Dark theme for the web clients: an evening at home or a night shift. Deep evergreen-black
+ * grounds, surfaces step up in lightness, service hues become deep tints with light inks so
+ * categories read the same in both themes. Every role that changes in the dark is overridden here.
+ */
 
 [data-theme='dark'] {
-  --cc-primary-subtle: #12383a;
-  --cc-accent-subtle: #3a2620;
+  --cc-primary: #1a7a50;
+  --cc-primary-light: #20905f;
+  --cc-primary-dark: #146240;
+  --cc-primary-subtle: #143326;
+  --cc-primary-text: #7fe0b4;
+  --cc-accent: #ff8a6b;
+  --cc-accent-subtle: #3a1e16;
 
-  --cc-primary-text: #14adb3;
-  --cc-success-text: #2faf9f;
-  --cc-warning-text: #e9c46a;
-  --cc-error-text: #e97e63;
-  --cc-info-text: #71a2c0;
+  --cc-success-text: #6fd9a2;
+  --cc-warning-text: #f6c04d;
+  --cc-error-text: #ff8f85;
+  --cc-info-text: #8db8ff;
 
-  --cc-success-subtle: #12302c;
-  --cc-warning-subtle: #33291a;
-  --cc-error-subtle: #3a2620;
-  --cc-info-subtle: #172b3a;
+  --cc-success-subtle: #12301f;
+  --cc-warning-subtle: #33280a;
+  --cc-error-subtle: #3a1715;
+  --cc-info-subtle: #14294a;
 
-  --cc-bg: #0f1720;
-  --cc-bg-elevated: #17212b;
-  --cc-bg-muted: #1f2a36;
-  --cc-border: #2c3a48;
-  --cc-border-strong: #3e4e5e;
+  --cc-bg: #0d1412;
+  --cc-bg-elevated: #151e1b;
+  --cc-bg-muted: #1c2724;
+  --cc-border: #26332e;
+  --cc-border-strong: #5f6e67;
 
-  --cc-text: #e6edf3;
-  --cc-text-secondary: #a9b4c0;
-  --cc-text-muted: #939da8;
+  --cc-text: #edf2ef;
+  --cc-text-secondary: #b4c0ba;
+  --cc-text-muted: #93a09a;
+
+  --cc-sign: #050908;
+  --cc-sign-raised: #1c2724;
+  --cc-sign-muted: #93a09a;
+
+  --cc-area-frontdesk: #173a2c;
+  --cc-area-frontdesk-ink: #a8ebc6;
+  --cc-area-frontdesk-subtle: #10261e;
+  --cc-area-clinical: #16304f;
+  --cc-area-clinical-ink: #b5d3fa;
+  --cc-area-clinical-subtle: #0f2136;
+  --cc-area-labs: #3a2e0d;
+  --cc-area-labs-ink: #f8d77a;
+  --cc-area-labs-subtle: #261f0a;
+  --cc-area-billing: #43221a;
+  --cc-area-billing-ink: #ffb59e;
+  --cc-area-billing-subtle: #2c1712;
+  --cc-area-messages: #2a2350;
+  --cc-area-messages-ink: #cfc6ff;
+  --cc-area-messages-subtle: #1c1838;
+
+  --cc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cc-shadow-md: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+  --cc-shadow-lg: 0 28px 56px -24px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
 }

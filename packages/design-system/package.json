@@ -44,8 +44,8 @@
   },
   "dependencies": {
     "@careconnect/design-tokens": "*",
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@fullcalendar/core": "^6.1.21",
     "@fullcalendar/daygrid": "^6.1.21",
     "@fullcalendar/interaction": "^6.1.21",

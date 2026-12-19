@@ -2,6 +2,7 @@ import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from './helpers.js';
 import { ensureClaimNumbers } from '../services/claims.js';
 import { expectedUnitFor } from '../services/lab-reference.js';
+import { REFERENCE_LABS } from './demo-directory.js';
 
 function addDays(iso: string, days: number): string {
   return new Date(Date.parse(iso) + days * 86_400_000).toISOString();
@@ -94,7 +95,7 @@ function seedRejection() {
   );
 }
 
-const PERFORMING_LABS = ['Quest Diagnostics', 'LabCorp'];
+const PERFORMING_LABS = REFERENCE_LABS;
 
 /**
  * Outside labs report the patient's name, birth date and sex and the ordering

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { FollowUpQueue, type FollowUpItem, type FollowUpQueueProps } from './FollowUpQueue';
 
 const tasks: FollowUpItem[] = [
@@ -118,7 +118,8 @@ export const CompletionFailed: Story = {
   play: async ({ canvas, userEvent }) => {
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
     await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
-    await expect(canvas.getByText('Task was not completed')).toBeVisible();
+    // The alert rises in (cc-rise starts at opacity 0): wait for it to come to rest.
+    await waitFor(() => expect(canvas.getByText('Task was not completed')).toBeVisible());
     await expect(canvas.getByText('Alice Smith')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Retry completion' })).toBeEnabled();
   },
@@ -153,7 +154,8 @@ export const RetryAfterConnectionRecovers: Story = {
   play: async ({ canvas, userEvent }) => {
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
     await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
-    await expect(canvas.getByText('Task was not completed')).toBeVisible();
+    // The alert rises in (cc-rise starts at opacity 0): wait for it to come to rest.
+    await waitFor(() => expect(canvas.getByText('Task was not completed')).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Retry completion' }));
     await expect(canvas.queryByText('Alice Smith')).not.toBeInTheDocument();
     await expect(canvas.getByText('Bob Johnson')).toBeVisible();

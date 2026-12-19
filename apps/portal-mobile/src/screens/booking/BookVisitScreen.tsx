@@ -30,12 +30,12 @@ export function BookVisitScreen({ draft, onChange, onContinue, onCancel }: BookV
       <Text tone="secondary">Tell us about your visit so we can match you with the right provider.</Text>
 
       <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel="Visit mode">
-        <Text variant="caption" weight="600">
+        <Text variant="label" tone="secondary">
           How would you like to be seen?
         </Text>
         <OptionCard
           role="radio"
-          icon="🏥"
+          icon="clinic"
           title="In person"
           description="Visit a clinic location"
           selected={draft.mode === 'in-person'}
@@ -43,7 +43,7 @@ export function BookVisitScreen({ draft, onChange, onContinue, onCancel }: BookV
         />
         <OptionCard
           role="radio"
-          icon="💻"
+          icon="video"
           title="Virtual"
           description="Video visit from home"
           selected={draft.mode === 'virtual'}

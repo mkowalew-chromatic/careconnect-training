@@ -49,7 +49,7 @@ const EMPTY: Draft = {
   frequency: '',
   quantity: '',
   refills: '0',
-  pharmacy: 'CVS Pharmacy',
+  pharmacy: 'Riverbend Pharmacy',
 };
 
 type Errors = Partial<Record<keyof Draft, string>>;
@@ -251,7 +251,7 @@ export function PrescriptionsSection({ encounter, orders, locked, onSent }: Pres
             </div>
             <div>
               <dt>Pharmacy</dt>
-              <dd>{rx.pharmacy ?? 'CVS Pharmacy'}</dd>
+              <dd>{rx.pharmacy ?? 'Riverbend Pharmacy'}</dd>
             </div>
             <div>
               <dt>Patient allergies</dt>

@@ -47,8 +47,8 @@ export function ageFromDob(dob?: string, now: Date = new Date()): number | null 
 }
 
 /** "03/14/1980 (46 y)" */
-export function dobWithAge(dob?: string): string {
-  const age = ageFromDob(dob);
+export function dobWithAge(dob?: string, now?: Date): string {
+  const age = ageFromDob(dob, now);
   return age == null ? formatDob(dob) : `${formatDob(dob)} (${age} y)`;
 }
 
@@ -92,10 +92,10 @@ export function minutesSince(iso?: string | null, now: number = Date.now()): num
 }
 
 export type WaitLevel = 'ok' | 'watch' | 'long';
-/** Under 15 minutes is on track, 15–29 worth watching, 30 or more a long wait. */
+/** Under 10 minutes is on track, 10–24 worth watching, 25 or more a long wait. */
 export function waitLevel(minutes: number): WaitLevel {
-  if (minutes >= 30) return 'long';
-  if (minutes >= 15) return 'watch';
+  if (minutes >= 25) return 'long';
+  if (minutes >= 10) return 'watch';
   return 'ok';
 }
 

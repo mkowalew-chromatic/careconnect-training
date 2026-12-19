@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type Appointment, createWebRTCCall } from '@careconnect/api-client';
-import { Alert, Button, Modal, PageContainer, useToast } from '@careconnect/design-system';
+import { Alert, Button, Modal, useToast } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { usePageTitle } from '../shell/usePageTitle';
 import { LoadState, Section, errorMessage, formatDate, formatDateTime, useLoad } from '../components/backoffice';
 

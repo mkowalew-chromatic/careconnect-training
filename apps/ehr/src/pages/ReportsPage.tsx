@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { api, type MonthlyBillingSummary, type ReportsOverview } from '@careconnect/api-client';
 import {
   Button,
-  PageContainer,
   Select,
   StatCard,
   Table,
@@ -12,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { useHasRole } from '../components/RequireRole';
 import {
   LoadState,

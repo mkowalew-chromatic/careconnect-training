@@ -22,7 +22,7 @@ export function ReviewScreen({ draft, submitting, error, onConfirm, onBack }: Re
           <Button variant="ghost" disabled={submitting} onPress={onBack}>
             Back
           </Button>
-          <Button variant="accent" style={styles.grow} loading={submitting} onPress={onConfirm}>
+          <Button style={styles.grow} loading={submitting} onPress={onConfirm}>
             Confirm appointment
           </Button>
         </>

@@ -1,10 +1,12 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { api, type Appointment } from '@careconnect/api-client';
+import { useAuth } from '../../src/auth/AuthContext';
 import { VisitsScreen } from '../../src/screens/VisitsScreen';
 
 export default function VisitsRoute() {
   const router = useRouter();
+  const { user } = useAuth();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -40,6 +42,7 @@ export default function VisitsRoute() {
       }}
       onOpenVisit={(id) => router.push(`/visits/${id}`)}
       onBook={() => router.push('/book')}
+      patientName={user ? `${user.firstName} ${user.lastName}` : undefined}
     />
   );
 }

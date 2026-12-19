@@ -2,6 +2,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import type { MessageThreadDetail } from '@careconnect/api-client';
 import {
   Alert,
+  Avatar,
   Button,
   LoadingState,
   MessageBubble,
@@ -11,6 +12,7 @@ import {
   space,
 } from '@careconnect/design-system-native';
 import { formatShortDateTime } from '../lib/format';
+import { clinicianPhoto } from '../lib/photos';
 
 export interface ThreadScreenProps {
   thread: MessageThreadDetail | null;
@@ -48,9 +50,15 @@ export function ThreadScreen({ thread, reply, onReplyChange, onSend, sending, no
           </View>
         }
       >
-        <Text variant="caption" tone="secondary">
-          With {thread.providerName}
-        </Text>
+        <View style={styles.header}>
+          <Avatar name={thread.providerName} image={clinicianPhoto(thread.providerName)} size="lg" />
+          <View style={styles.headerText}>
+            <Text variant="title">{thread.subject}</Text>
+            <Text variant="caption" tone="secondary">
+              With {thread.providerName}
+            </Text>
+          </View>
+        </View>
         <View style={styles.messages}>
           {thread.messages.map((m) => (
             <MessageBubble
@@ -69,6 +77,8 @@ export function ThreadScreen({ thread, reply, onReplyChange, onSend, sending, no
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  messages: { gap: space[3] },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  headerText: { flex: 1, gap: 2 },
+  messages: { gap: space[4] },
   composer: { flex: 1, gap: space[2], paddingBottom: space[3] },
 });

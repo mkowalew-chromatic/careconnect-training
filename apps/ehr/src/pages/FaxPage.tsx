@@ -4,7 +4,6 @@ import { api } from '@careconnect/api-client';
 import {
   Button,
   Input,
-  PageContainer,
   Select,
   TabPanel,
   Tabs,
@@ -16,6 +15,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { LoadState, Section, StatusBadge, errorMessage, formatDateTime, useLoad } from '../components/backoffice';
 
 /** Accepts 10 digits, optionally with a leading 1 and any punctuation. */

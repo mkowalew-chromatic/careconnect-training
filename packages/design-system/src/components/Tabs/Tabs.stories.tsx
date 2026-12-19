@@ -17,7 +17,7 @@ export const AppointmentTabs: Story = {
     const [active, setActive] = useState('in-office');
     const tabs = [
       { id: 'prebooked', label: 'Prebooked', count: 3 },
-      { id: 'in-office', label: 'In Office', count: 4 },
+      { id: 'in-office', label: 'In office', count: 4 },
       { id: 'completed', label: 'Completed', count: 3 },
       { id: 'cancelled', label: 'Cancelled', count: 1 },
     ];
@@ -65,7 +65,7 @@ export const Hover: Story = {
   render: function Render() {
     const tabs = [
       { id: 'prebooked', label: 'Prebooked', count: 3 },
-      { id: 'in-office', label: 'In Office', count: 4 },
+      { id: 'in-office', label: 'In office', count: 4 },
       { id: 'completed', label: 'Completed', count: 3 },
     ];
     return <Tabs tabs={tabs} activeTab="in-office" onChange={() => {}} />;
@@ -77,7 +77,7 @@ export const Active: Story = {
   render: function Render() {
     const tabs = [
       { id: 'prebooked', label: 'Prebooked', count: 3 },
-      { id: 'in-office', label: 'In Office', count: 4 },
+      { id: 'in-office', label: 'In office', count: 4 },
       { id: 'completed', label: 'Completed', count: 3 },
     ];
     return <Tabs tabs={tabs} activeTab="completed" onChange={() => {}} />;
@@ -116,5 +116,36 @@ export const ArrowKeysMoveBetweenTabs: Story = {
     await expect(canvas.getByRole('tab', { name: 'Medications' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByRole('tab', { name: 'Vitals' })).toHaveFocus();
+  },
+};
+
+/** Tracking-board filters: soft chips with counts; the ink pill slides to the chosen filter. */
+export const FilterChips: Story = {
+  render: function Render() {
+    const [active, setActive] = useState('all');
+    return (
+      <Tabs
+        variant="pills"
+        label="Filter visits"
+        tabs={[
+          { id: 'all', label: 'All', count: 29 },
+          { id: 'in-office', label: 'In office', count: 6 },
+          { id: 'prebooked', label: 'Prebooked', count: 9 },
+          { id: 'completed', label: 'Completed', count: 14 },
+          { id: 'cancelled', label: 'Cancelled', count: 0 },
+        ]}
+        activeTab={active}
+        onChange={setActive}
+      />
+    );
+  },
+};
+
+export const FilterChipsSwitch: Story = {
+  ...FilterChips,
+  play: async ({ canvas, userEvent }) => {
+    const completed = canvas.getByRole('tab', { name: /Completed/ });
+    await userEvent.click(completed);
+    await expect(completed).toHaveAttribute('aria-selected', 'true');
   },
 };

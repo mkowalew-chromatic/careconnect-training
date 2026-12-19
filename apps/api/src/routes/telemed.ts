@@ -73,7 +73,7 @@ telemedRouter.post('/:appointmentId/join', authRequired, (req, res) => {
   res.json({
     ...mapSession(updated),
     token: `demo-token-${appointmentId}-${Date.now()}`,
-    message: 'Demo telemed — integrate WebRTC/Twilio for production video',
+    message: 'Video room ready (training environment: no live video).',
   });
 });
 

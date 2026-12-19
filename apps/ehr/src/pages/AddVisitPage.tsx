@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type Location, type Patient } from '@careconnect/api-client';
-import {
-  Alert,
-  Button,
-  DatePicker,
-  Input,
-  PageContainer,
-  RadioGroup,
-  Select,
-  useToast,
-} from '@careconnect/design-system';
+import { Alert, Button, DatePicker, Input, RadioGroup, Select, useToast } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { PatientMatches } from '../components/frontdesk/PatientMatches';
 import { dobWithAge, fullName } from '../components/frontdesk/format';
 import '../components/frontdesk/frontdesk.css';

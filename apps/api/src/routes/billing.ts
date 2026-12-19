@@ -125,7 +125,7 @@ billingRouter.post('/claims/:id/submit', billingWriteGuard, (req, res) => {
   res.json({
     id,
     status: 'submitted',
-    clearinghouse: 'Demo-Candid',
+    clearinghouse: 'Northgate Clearinghouse',
     message: `${claim.claimNumber ?? 'Claim'} accepted by the clearinghouse (training environment).`,
   });
 });

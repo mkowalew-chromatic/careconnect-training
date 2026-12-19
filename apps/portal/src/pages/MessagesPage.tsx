@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
+import { shortDate } from '../lib/format';
 
 export function MessagesPage() {
   const navigate = useNavigate();
@@ -75,7 +76,7 @@ export function MessagesPage() {
                     {t.unreadCount > 0 && <Badge variant="info">{t.unreadCount} new</Badge>}
                   </TableCell>
                   <TableCell>{t.providerName}</TableCell>
-                  <TableCell>{new Date(t.updatedAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{shortDate(t.updatedAt)}</TableCell>
                   <TableCell className="portal-cell-muted">
                     {t.lastPreview.slice(0, 60)}
                     {t.lastPreview.length > 60 ? '…' : ''}

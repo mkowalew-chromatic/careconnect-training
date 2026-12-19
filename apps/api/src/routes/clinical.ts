@@ -5,6 +5,8 @@ import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
 import { editableEncounter, parseAllergies } from './encounters.js';
+import { PHARMACIES } from '../db/demo-directory.js';
+import { daysSupplyFor } from '../services/medication-supply.js';
 
 export const labsRouter = Router();
 labsRouter.use(authRequired);
@@ -127,15 +129,18 @@ erxRouter.post('/encounter/:encounterId', (req, res) => {
     return;
   }
   const id = uuid();
-  const pharmacy = rx.pharmacy || 'CVS Pharmacy';
+  const pharmacy = rx.pharmacy || PHARMACIES.riverbend;
+  // Legacy free-text orders don't say how long they last; leave their supply unknown.
+  const daysSupply = structured.success ? daysSupplyFor(structured.data.quantity, structured.data.frequency) : null;
   execute(
-    'INSERT INTO erx_orders (id, encounter_id, medication, dosage, pharmacy, status) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO erx_orders (id, encounter_id, medication, dosage, pharmacy, status, days_supply) VALUES (?, ?, ?, ?, ?, ?, ?)',
     id,
     encounterId,
     rx.medication,
     dosage,
     pharmacy,
     'sent',
+    daysSupply,
   );
   if (conflicts.length > 0) {
     execute(
@@ -156,6 +161,6 @@ erxRouter.post('/encounter/:encounterId', (req, res) => {
     status: row.status,
     pharmacy: row.pharmacy,
     orderedAt: row.ordered_at,
-    message: 'Demo eRx — integrate Surescripts for production',
+    message: `Prescription sent to ${String(row.pharmacy)} (training environment).`,
   });
 });

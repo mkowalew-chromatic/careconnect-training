@@ -4,6 +4,21 @@ import { expect, fn } from 'storybook/test';
 import { Button } from '../Button';
 import { CommandPalette, sampleCommandItems } from './CommandPalette';
 
+const hints = (
+  <>
+    <span>
+      <kbd>↑</kbd>
+      <kbd>↓</kbd> navigate
+    </span>
+    <span>
+      <kbd>Enter</kbd> select
+    </span>
+    <span>
+      <kbd>Esc</kbd> close
+    </span>
+  </>
+);
+
 const meta: Meta = { title: 'Components/CommandPalette', tags: ['autodocs'] };
 export default meta;
 type Story = StoryObj;
@@ -14,26 +29,14 @@ export const Default: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open command palette (⌘K)</Button>
-        <CommandPalette
-          open={open}
-          onClose={() => setOpen(false)}
-          items={sampleCommandItems}
-          footer="↑↓ navigate · Enter select · Esc close"
-        />
+        <CommandPalette open={open} onClose={() => setOpen(false)} items={sampleCommandItems} footer={hints} />
       </>
     );
   },
 };
 
 export const Hover: Story = {
-  render: () => (
-    <CommandPalette
-      open
-      onClose={() => {}}
-      items={sampleCommandItems}
-      footer="↑↓ navigate · Enter select · Esc close"
-    />
-  ),
+  render: () => <CommandPalette open onClose={() => {}} items={sampleCommandItems} footer={hints} />,
   parameters: { pseudo: { hover: '.cc-command-palette__item' } },
 };
 
@@ -41,30 +44,16 @@ export const Hover: Story = {
 // the browser's default outline and adds no visible focus treatment, so this story
 // renders identically to Active below — it documents the focused-input state.
 export const Focus: Story = {
-  render: () => (
-    <CommandPalette
-      open
-      onClose={() => {}}
-      items={sampleCommandItems}
-      footer="↑↓ navigate · Enter select · Esc close"
-    />
-  ),
+  render: () => <CommandPalette open onClose={() => {}} items={sampleCommandItems} footer={hints} />,
   parameters: { pseudo: { focus: '.cc-command-palette__input' } },
 };
 
 export const Active: Story = {
-  render: () => (
-    <CommandPalette
-      open
-      onClose={() => {}}
-      items={sampleCommandItems}
-      footer="↑↓ navigate · Enter select · Esc close"
-    />
-  ),
+  render: () => <CommandPalette open onClose={() => {}} items={sampleCommandItems} footer={hints} />,
 };
 
 export const Empty: Story = {
-  render: () => <CommandPalette open onClose={() => {}} items={[]} footer="↑↓ navigate · Enter select · Esc close" />,
+  render: () => <CommandPalette open onClose={() => {}} items={[]} footer={hints} />,
 };
 
 function PaletteWithSpies({ onSelect }: { onSelect: (id: string) => void }) {
@@ -73,12 +62,7 @@ function PaletteWithSpies({ onSelect }: { onSelect: (id: string) => void }) {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open command palette (⌘K)</Button>
-      <CommandPalette
-        open={open}
-        onClose={() => setOpen(false)}
-        items={items}
-        footer="↑↓ navigate · Enter select · Esc close"
-      />
+      <CommandPalette open={open} onClose={() => setOpen(false)} items={items} footer={hints} />
     </>
   );
 }

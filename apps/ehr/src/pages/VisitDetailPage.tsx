@@ -9,12 +9,12 @@ import {
   EmptyState,
   Input,
   Modal,
-  PageContainer,
   PageLoading,
   PatientAvatar,
   appointmentStatusBadge,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import {
   dobWithAge,
   formatClock,

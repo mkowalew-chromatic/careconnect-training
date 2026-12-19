@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Patient-facing visit summary with a single primary action. Date and time labels are supplied by the caller.',
+          'Patient-facing visit summary with a single primary action. Date and time labels are supplied by the caller; pass `timeZone` so the date tile matches them.',
       },
     },
   },
@@ -33,6 +33,7 @@ const meta = {
       serviceMode: 'in-person',
     },
     onViewVisit: fn(),
+    timeZone: 'America/Chicago',
   },
 } satisfies Meta<typeof AppointmentSummaryCard>;
 export default meta;
@@ -49,10 +50,25 @@ export const LongDetails: Story = {
     appointment: {
       ...meta.args.appointment,
       reason: 'Follow-up for your annual wellness visit and care plan',
-      provider: 'Dr. Alexandra Montgomery-Williams',
+      provider: 'Dr. Maya Chen, MD, MPH, FAAFP',
       location: 'Northside Family Medicine and Preventive Care · Suite 200',
     },
   },
+};
+
+/**
+ * CC-112: the LongDetails visit at phone width. The details wrap and the default primary action
+ * moves to a full-width row of its own instead of being squeezed beside them.
+ */
+export const LongDetailsNarrow: Story = {
+  args: LongDetails.args,
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: '22rem', margin: '0 auto' }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const OpensVisitWithKeyboard: Story = {

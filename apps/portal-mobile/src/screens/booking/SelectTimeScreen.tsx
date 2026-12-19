@@ -22,6 +22,13 @@ export interface SelectTimeScreenProps {
   onBack: () => void;
 }
 
+/** "Dr. Samuel Okafor" → "Dr. Okafor", so a slot's clinician fits a third of a phone's width. */
+export function shortProviderName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 3 || !/^dr\.?$/i.test(parts[0])) return name;
+  return `${parts[0]} ${parts[parts.length - 1]}`;
+}
+
 /** Step 2 of 4 — an open slot. */
 export function SelectTimeScreen({
   slots,
@@ -54,7 +61,7 @@ export function SelectTimeScreen({
         <LoadingState fill={false} label="Finding open times…" />
       ) : (
         <SlotPicker
-          slots={open.map((s) => ({ id: s.id, startTime: s.startTime, detail: s.provider }))}
+          slots={open.map((s) => ({ id: s.id, startTime: s.startTime, detail: shortProviderName(s.provider) }))}
           selectedId={selected?.id}
           onSelect={(s) => {
             const slot = open.find((o) => o.id === s.id);
