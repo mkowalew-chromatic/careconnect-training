@@ -3,7 +3,10 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes';
 
 // Design tokens + reset. global.css @imports tokens.css, so this single import
 // gives every story the same baseline consumers get from the `/styles` export.
+import '../src/styles/fonts.css';
 import '../src/styles/global.css';
+// Only the Foundations story shows the monospace token; the apps do not load this face.
+import '@fontsource-variable/jetbrains-mono/wght.css';
 
 const preview: Preview = {
   // The toolbar sets data-theme on <html> for theme-dark.css.

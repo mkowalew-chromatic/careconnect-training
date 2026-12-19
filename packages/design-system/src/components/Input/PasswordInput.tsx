@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import './Input.css';
 import './PasswordInput.css';
@@ -13,7 +13,9 @@ export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
 
 export function PasswordInput({ label, error, hint, fullWidth, className, id, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
-  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+  const autoId = useId();
+  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-') ?? autoId;
+  const messageId = `${inputId}-message`;
 
   return (
     <div className={clsx('cc-input-wrapper', fullWidth && 'cc-input-wrapper--full')}>
@@ -23,13 +25,20 @@ export function PasswordInput({ label, error, hint, fullWidth, className, id, ..
         </label>
       )}
       <div className={clsx('cc-input__container', error && 'cc-input__container--error', 'cc-password-input')}>
-        <input id={inputId} type={visible ? 'text' : 'password'} className={clsx('cc-input', className)} {...props} />
+        <input
+          id={inputId}
+          type={visible ? 'text' : 'password'}
+          className={clsx('cc-input', className)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? messageId : undefined}
+          {...props}
+        />
         <button
           type="button"
           className="cc-password-input__toggle"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          tabIndex={-1}
+          aria-controls={inputId}
         >
           {visible ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -48,8 +57,16 @@ export function PasswordInput({ label, error, hint, fullWidth, className, id, ..
           )}
         </button>
       </div>
-      {error && <span className="cc-input__error">{error}</span>}
-      {hint && !error && <span className="cc-input__hint">{hint}</span>}
+      {error && (
+        <span id={messageId} className="cc-input__error">
+          {error}
+        </span>
+      )}
+      {hint && !error && (
+        <span id={messageId} className="cc-input__hint">
+          {hint}
+        </span>
+      )}
     </div>
   );
 }

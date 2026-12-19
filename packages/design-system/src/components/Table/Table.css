@@ -1,4 +1,5 @@
 .cc-table-wrapper {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-radius-lg);
@@ -64,4 +65,8 @@
 .cc-empty-state__description {
   margin: 0 0 var(--cc-space-4);
   color: var(--cc-text-muted);
+}
+
+.cc-table-wrapper:focus-visible {
+  outline-offset: -2px;
 }

@@ -21,6 +21,8 @@
 }
 
 .cc-data-grid__scroll {
+  /* Contain absolutely positioned descendants (visually hidden text) so they cannot widen the page. */
+  position: relative;
   overflow-x: auto;
 }
 
@@ -44,17 +46,37 @@
 }
 
 .cc-data-grid__header--sortable {
-  cursor: pointer;
-  user-select: none;
+  padding: 0;
 }
-.cc-data-grid__header--sortable:hover {
+.cc-data-grid__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: var(--cc-space-3) var(--cc-space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.cc-data-grid__sort:hover {
   color: var(--cc-text);
+}
+.cc-data-grid__sort:focus-visible {
+  outline-offset: -2px;
 }
 .cc-data-grid__header--active {
   color: var(--cc-primary-text);
 }
 .cc-data-grid__sort-icon {
-  margin-left: 4px;
+  opacity: 0.55;
+}
+.cc-data-grid__header--active .cc-data-grid__sort-icon {
+  opacity: 1;
 }
 
 .cc-data-grid__row {
@@ -68,6 +90,24 @@
 }
 .cc-data-grid__row--clickable:hover {
   background: var(--cc-primary-subtle);
+}
+.cc-data-grid__row:focus-visible {
+  outline: 2px solid var(--cc-primary);
+  outline-offset: -2px;
+  background: var(--cc-primary-subtle);
+}
+.cc-data-grid__row-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cc-data-grid__row-link:hover {
+  color: var(--cc-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cc-data-grid__scroll:focus-visible {
+  outline-offset: -2px;
 }
 
 .cc-data-grid__cell {

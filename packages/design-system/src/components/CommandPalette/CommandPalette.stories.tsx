@@ -90,8 +90,8 @@ export const FiltersAndSelectsWithKeyboard: SpyStory = {
   render: (args) => <PaletteWithSpies onSelect={args.onSelect} />,
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.type(canvas.getByPlaceholderText('Search patients, actions, pages…'), 'go to');
-    await expect(canvas.getAllByRole('button', { name: /^Go to/ })).toHaveLength(2);
-    await expect(canvas.queryByRole('button', { name: 'Check in walk-in patient' })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole('option', { name: /^Go to/ })).toHaveLength(2);
+    await expect(canvas.queryByRole('option', { name: 'New walk-in' })).not.toBeInTheDocument();
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onSelect).toHaveBeenCalledOnce();
     await expect(args.onSelect).toHaveBeenCalledWith('4');

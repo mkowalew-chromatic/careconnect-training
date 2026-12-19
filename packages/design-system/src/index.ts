@@ -34,4 +34,6 @@ export * from './components/ScheduleCalendar';
 export * from './components/Toast';
 export * from './components/CommandPalette';
 export * from './components/PageLoading';
+export * from './components/VisuallyHidden';
+export { useDialogFocus } from './utils/focus';
 export * from './components/charts';

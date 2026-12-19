@@ -1,5 +1,6 @@
 .cc-sidebar {
   width: 240px;
+  max-width: 100%;
   min-height: 320px;
   background: var(--cc-bg-elevated);
   border: 1px solid var(--cc-border);
@@ -23,6 +24,7 @@
   border-radius: var(--cc-radius-md);
   background: transparent;
   color: var(--cc-text-secondary);
+  font: inherit;
   font-size: var(--cc-text-sm);
   text-align: left;
   cursor: pointer;

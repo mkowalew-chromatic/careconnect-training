@@ -26,7 +26,7 @@ export function LoginPage() {
       await login(email, password);
       navigate('/visits');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(err instanceof Error ? err.message : 'Sign-in failed. Check your email and password, then try again.');
     } finally {
       setLoading(false);
     }
@@ -34,19 +34,14 @@ export function LoginPage() {
 
   return (
     <LoginScreen
+      className="ehr-login"
+      primaryHeading="form"
       productName="CareConnect"
       productLabel="CLINICAL EHR"
-      headline="Better care."
-      headlineHighlight="Every shift."
-      description="Document encounters, manage orders, review labs, and coordinate care across your department."
-      stats={[
-        { value: '320+', label: 'Active visits' },
-        { value: '48', label: 'Providers' },
-        { value: '6', label: 'Locations' },
-      ]}
-      complianceNote="HIPAA Compliant · SOC 2 Type II · HL7 FHIR R4"
-      formTitle="CareConnect"
-      formSubtitle="Staff Sign In"
+      headline="Staff EHR"
+      description="Tracking board, charts, orders, labs and billing for clinic staff."
+      formTitle="Sign in to CareConnect EHR"
+      formSubtitle="Use your clinic staff account."
       email={email}
       onEmailChange={setEmail}
       password={password}
@@ -54,9 +49,10 @@ export function LoginPage() {
       onSubmit={handleSubmit}
       error={error}
       loading={loading}
+      submitLabel="Sign in"
       emailPlaceholder={DEMO_EMAIL}
       demoHint={import.meta.env.DEV ? `${DEMO_EMAIL} / CareConnect1!` : DEMO_EMAIL}
-      footerNote="Demo environment — se-tools.net"
+      footerNote={import.meta.env.DEV ? 'Local training environment' : undefined}
       appVersion={ehrVersion}
       designSystemVersion={DESIGN_SYSTEM_VERSION}
     />

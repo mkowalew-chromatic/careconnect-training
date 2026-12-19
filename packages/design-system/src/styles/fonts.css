@@ -1,0 +1,7 @@
+/*
+ * Web fonts. Kept out of global.css so the library build does not inline them as base64: the
+ * built stylesheet starts with this @import, and each app's bundler then emits the woff2 files as
+ * separate, cacheable assets that the browser fetches only for the unicode ranges on the page.
+ * Only the upright variable face is used by the apps (no italics, no monospace text).
+ */
+@import '@fontsource-variable/instrument-sans/wght.css';

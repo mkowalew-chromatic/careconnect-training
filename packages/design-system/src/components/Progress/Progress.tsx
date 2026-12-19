@@ -40,6 +40,7 @@ export function Progress({
         className={clsx('cc-progress__track', `cc-progress__track--${size}`)}
         role="progressbar"
         aria-label={label ? undefined : ariaLabel}
+        aria-labelledby={label ? labelId : undefined}
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={max}

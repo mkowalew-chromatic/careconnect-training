@@ -7,15 +7,26 @@ export interface ChartCardProps extends HTMLAttributes<HTMLDivElement> {
   subtitle?: string;
   action?: ReactNode;
   height?: number;
+  /** Heading level of the title. Use h2 when the chart is a top-level section of a page. */
+  titleAs?: 'h2' | 'h3' | 'h4';
   children: ReactNode;
 }
 
-export function ChartCard({ title, subtitle, action, height = 280, className, children, ...props }: ChartCardProps) {
+export function ChartCard({
+  title,
+  subtitle,
+  action,
+  height = 280,
+  titleAs: Title = 'h3',
+  className,
+  children,
+  ...props
+}: ChartCardProps) {
   return (
     <div className={clsx('cc-chart-card', className)} {...props}>
       <div className="cc-chart-card__header">
         <div>
-          <h3 className="cc-chart-card__title">{title}</h3>
+          <Title className="cc-chart-card__title">{title}</Title>
           {subtitle && <p className="cc-chart-card__subtitle">{subtitle}</p>}
         </div>
         {action}
