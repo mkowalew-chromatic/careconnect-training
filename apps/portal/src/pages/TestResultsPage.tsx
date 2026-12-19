@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, type PortalLabResult } from '@careconnect/api-client';
 import {
   Alert,
   Badge,
   Card,
-  CardContent,
   EmptyState,
   PageLoading,
   StatCard,
@@ -37,14 +36,8 @@ export function TestResultsPage() {
   if (loading) return <PageLoading label="Loading test results…" />;
 
   return (
-    <PortalPage title="Test Results" subtitle="Lab and diagnostic results from your visits">
-      {error && (
-        <Card padding="md">
-          <CardContent>
-            <p style={{ margin: 0, color: 'var(--cc-danger)' }}>{error}</p>
-          </CardContent>
-        </Card>
-      )}
+    <PortalPage title="Test results" subtitle="Lab and diagnostic results from your visits">
+      {error && <Alert variant="error">{error}</Alert>}
       {abnormalCount > 0 && (
         <Alert variant="warning">
           {abnormalCount} result{abnormalCount > 1 ? 's' : ''} flagged outside the normal range. Contact your care team
@@ -75,12 +68,10 @@ export function TestResultsPage() {
               {results.map((r) => (
                 <TableRow key={r.resultId} clickable onClick={() => navigate(`/results/${r.orderId}`)}>
                   <TableCell>
-                    {r.testName}
-                    {r.abnormal && (
-                      <Badge variant="error" style={{ marginLeft: 8 }}>
-                        Abnormal
-                      </Badge>
-                    )}
+                    <Link className="portal-row-link" to={`/results/${r.orderId}`} onClick={(e) => e.stopPropagation()}>
+                      {r.testName}
+                    </Link>
+                    {r.abnormal && <Badge variant="error">Abnormal</Badge>}
                   </TableCell>
                   <TableCell>
                     {r.resultValue != null ? `${r.resultValue}${r.resultUnit ? ` ${r.resultUnit}` : ''}` : '—'}

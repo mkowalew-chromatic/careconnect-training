@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@careconnect/api-client';
-import { Breadcrumb, Button, Input, Textarea, useToast } from '@careconnect/design-system';
+import { Button, Input, Textarea, useToast } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
 
 export function NewMessagePage() {
@@ -26,8 +26,11 @@ export function NewMessagePage() {
   };
 
   return (
-    <PortalPage title="New Message" subtitle="Send a secure message to your care team">
-      <Breadcrumb items={[{ label: 'Messages', href: '/messages' }, { label: 'New message' }]} />
+    <PortalPage
+      breadcrumbs={[{ label: 'Messages', href: '/messages' }, { label: 'New message' }]}
+      title="New message"
+      subtitle="Send a secure message to your care team"
+    >
       <div className="portal-form">
         <Input label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} fullWidth />
         <Textarea label="Message" rows={6} value={body} onChange={(e) => setBody(e.target.value)} fullWidth />

@@ -5,6 +5,9 @@ import { Avatar, Badge, Button, CareConnectLogo } from '@careconnect/design-syst
 import { useAuth } from '../context/AuthContext';
 import './PortalLayout.css';
 
+/** Environment labels are for local training runs; production builds leave them out. */
+const SHOW_DEMO_CHROME = import.meta.env.DEV;
+
 const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/visits', label: 'Visits' },
@@ -31,7 +34,7 @@ export function PortalLayout() {
         <Link to="/" className="portal-header__brand">
           <CareConnectLogo />
         </Link>
-        <span className="portal-header__domain">se-tools.net</span>
+        {SHOW_DEMO_CHROME && <span className="portal-header__domain">se-tools.net</span>}
         <nav className="portal-nav" aria-label="Patient portal">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -67,7 +70,10 @@ export function PortalLayout() {
         <Outlet />
       </main>
       <footer className="portal-footer">
-        <p>&copy; {new Date().getFullYear()} CareConnect · se-tools.net · Demo Environment</p>
+        <p>
+          &copy; {new Date().getFullYear()} CareConnect
+          {SHOW_DEMO_CHROME && ' · se-tools.net · Demo environment'}
+        </p>
       </footer>
     </div>
   );

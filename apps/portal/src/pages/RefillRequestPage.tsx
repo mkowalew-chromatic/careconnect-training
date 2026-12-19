@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type PortalMedication } from '@careconnect/api-client';
-import { Alert, Breadcrumb, Button, Input, PageLoading, Select, Textarea, useToast } from '@careconnect/design-system';
+import { Alert, Button, Input, PageLoading, Select, Textarea, useToast } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
+import { errorMessage } from '../lib/errors';
 
 export function RefillRequestPage() {
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ export function RefillRequestPage() {
       toast('Refill request submitted', 'success');
       navigate('/medications');
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Request failed', 'error');
+      toast(errorMessage(e, 'Your refill request wasn’t sent. Try again.'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -61,8 +62,11 @@ export function RefillRequestPage() {
   if (loading) return <PageLoading label="Loading…" />;
 
   return (
-    <PortalPage title="Request Refill" subtitle="Submit a refill request to your care team">
-      <Breadcrumb items={[{ label: 'Medications', href: '/medications' }, { label: 'Request refill' }]} />
+    <PortalPage
+      breadcrumbs={[{ label: 'Medications', href: '/medications' }, { label: 'Request a refill' }]}
+      title="Request a refill"
+      subtitle="Submit a refill request to your care team"
+    >
       <Alert variant="info">Refill requests are reviewed by your provider. Allow 1–2 business days for approval.</Alert>
       <div className="portal-form">
         <Select
@@ -71,12 +75,25 @@ export function RefillRequestPage() {
           onChange={(e) => onMedChange(e.target.value)}
           options={[
             { value: '', label: 'Select medication…' },
-            ...meds.map((m) => ({ value: m.medication, label: m.medication })),
+            // The medication list can repeat a drug (one row per fill); offer each drug once.
+            ...[...new Set(meds.map((m) => m.medication))].map((name) => ({ value: name, label: name })),
           ]}
           fullWidth
         />
-        <Input label="Dosage" value={dosage} onChange={(e) => setDosage(e.target.value)} fullWidth />
-        <Input label="Pharmacy" value={pharmacy} onChange={(e) => setPharmacy(e.target.value)} fullWidth />
+        <Input
+          label="Dosage"
+          value={dosage}
+          readOnly
+          hint="From your prescription. To ask for a different dose, say so in Notes."
+          fullWidth
+        />
+        <Input
+          label="Pharmacy"
+          value={pharmacy}
+          onChange={(e) => setPharmacy(e.target.value)}
+          hint="Change this only if you want the refill sent somewhere else."
+          fullWidth
+        />
         <Textarea
           label="Notes (optional)"
           rows={3}

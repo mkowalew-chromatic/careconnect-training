@@ -21,6 +21,7 @@ import {
   useToast,
 } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
+import { errorMessage } from '../lib/errors';
 
 function formatMoney(n: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
@@ -34,6 +35,7 @@ export function BillsPage() {
   const [payAmount, setPayAmount] = useState('');
   const [claimId, setClaimId] = useState('');
   const [paying, setPaying] = useState(false);
+  const [payTouched, setPayTouched] = useState(false);
   const [showPayForm, setShowPayForm] = useState(false);
 
   const load = () => {
@@ -49,9 +51,20 @@ export function BillsPage() {
 
   useEffect(load, []);
 
+  const amountProblem = (() => {
+    const amount = Number(payAmount);
+    if (!payAmount.trim() || !Number.isFinite(amount)) return 'Enter an amount.';
+    if (amount < 0.01) return 'Enter at least $0.01.';
+    if (!/^\d+(\.\d{1,2})?$/.test(payAmount.trim())) return 'Use dollars and cents, like 40.00.';
+    const owed = billing?.balance ?? 0;
+    if (owed > 0 && amount > owed) return `That’s more than your balance of ${formatMoney(owed)}.`;
+    return null;
+  })();
+
   const pay = async () => {
-    const amount = parseFloat(payAmount);
-    if (!amount || amount <= 0) return;
+    setPayTouched(true);
+    if (amountProblem || paying) return;
+    const amount = Number(payAmount);
     setPaying(true);
     try {
       const result = await api.portal.payBill({ amount, claimId: claimId || undefined });
@@ -60,7 +73,7 @@ export function BillsPage() {
       setShowPayForm(false);
       load();
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Payment failed', 'error');
+      toast(errorMessage(e, 'We couldn’t confirm your payment. Check your balance before trying again.'), 'error');
     } finally {
       setPaying(false);
     }
@@ -71,14 +84,8 @@ export function BillsPage() {
   const balance = billing?.balance ?? 0;
 
   return (
-    <PortalPage title="Bills & Payments" subtitle="View balances and pay online">
-      {error && (
-        <Card padding="md">
-          <CardContent>
-            <p style={{ margin: 0, color: 'var(--cc-danger)' }}>{error}</p>
-          </CardContent>
-        </Card>
-      )}
+    <PortalPage title="Bills and payments" subtitle="View balances and pay online">
+      {error && <Alert variant="error">{error}</Alert>}
       <div className="cc-grid-auto cc-grid-auto--2">
         <StatCard label="Balance due" value={formatMoney(balance)} />
         <StatCard label="Open claims" value={billing?.claims.filter((c) => c.status !== 'paid').length ?? 0} />
@@ -100,10 +107,13 @@ export function BillsPage() {
               <Input
                 label="Amount"
                 type="number"
-                min="0"
+                inputMode="decimal"
+                min="0.01"
+                max={billing && billing.balance > 0 ? billing.balance : undefined}
                 step="0.01"
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
+                error={payTouched && amountProblem ? amountProblem : undefined}
                 fullWidth
               />
               {billing && billing.claims.length > 0 && (
@@ -134,7 +144,7 @@ export function BillsPage() {
         </Card>
       )}
       <Divider />
-      <h2 style={{ fontSize: 'var(--cc-text-lg)' }}>Claims</h2>
+      <h2 className="portal-section-title">Claims</h2>
       {!billing?.claims.length ? (
         <EmptyState title="No claims" description="Insurance claims from your visits will appear here." />
       ) : (
@@ -166,7 +176,7 @@ export function BillsPage() {
       {billing && billing.recentPayments.length > 0 && (
         <>
           <Divider />
-          <h2 style={{ fontSize: 'var(--cc-text-lg)' }}>Payment history</h2>
+          <h2 className="portal-section-title">Payment history</h2>
           <Card padding="none">
             <Table>
               <TableHead>

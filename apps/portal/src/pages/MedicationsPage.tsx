@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type PortalMedication, type RefillRequest } from '@careconnect/api-client';
 import {
+  Alert,
   Badge,
   Button,
   Card,
-  CardContent,
   EmptyState,
   PageLoading,
   StatCard,
@@ -47,21 +47,15 @@ export function MedicationsPage() {
 
   return (
     <PortalPage
-      title="My Medications"
+      title="My medications"
       subtitle="Active prescriptions and refill requests"
       actions={
         <Button variant="primary" onClick={() => navigate('/medications/refill')}>
-          Request Refill
+          Request a refill
         </Button>
       }
     >
-      {error && (
-        <Card padding="md">
-          <CardContent>
-            <p style={{ margin: 0, color: 'var(--cc-danger)' }}>{error}</p>
-          </CardContent>
-        </Card>
-      )}
+      {error && <Alert variant="error">{error}</Alert>}
       <div className="cc-grid-auto cc-grid-auto--3">
         <StatCard label="Active medications" value={meds.length} />
         <StatCard label="Pending refills" value={pendingRefills} />
@@ -105,7 +99,7 @@ export function MedicationsPage() {
       )}
       {refills.length > 0 && (
         <>
-          <h2 style={{ fontSize: 'var(--cc-text-lg)', marginTop: 'var(--cc-space-6)' }}>Refill history</h2>
+          <h2 className="portal-section-title">Refill history</h2>
           <Card padding="none">
             <Table>
               <TableHead>
