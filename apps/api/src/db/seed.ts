@@ -7,6 +7,7 @@ import { seedParityDefaults } from './parity-migrate.js';
 import { SEEDED_PATIENT_COUNT, ensureDemoPatientWorkflows } from './demo-patient-data.js';
 import { seededPassword } from './seeded-password.js';
 import { backfillPatientMrns } from '../services/mrn.js';
+import { ensureBillingWorkflowData } from './billing-workflow-data.js';
 
 export function seedDatabase() {
   initDb();
@@ -164,6 +165,7 @@ export function seedDatabase() {
   );
 
   ensureDemoPatientWorkflows();
+  ensureBillingWorkflowData();
 
   console.log('Demo accounts initialized. See README.md for local sign-in instructions.');
 }

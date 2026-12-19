@@ -3,6 +3,7 @@ import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
 import { editableEncounter } from './encounters.js';
+import { registerLabsInboxRoutes } from './labs-inbox.js';
 
 export const aiRouter = Router();
 aiRouter.use(authRequired);
@@ -89,26 +90,4 @@ function mapSession(row: Record<string, unknown>) {
 export const labsInboxRouter = Router();
 labsInboxRouter.use(authRequired);
 
-labsInboxRouter.get('/unsolicited', (_req, res) => {
-  res.json(
-    queryAll("SELECT * FROM unsolicited_lab_results WHERE status = 'inbox' ORDER BY received_at DESC").map((r) => ({
-      id: r.id,
-      patientName: r.patient_name,
-      testName: r.test_name,
-      resultValue: r.result_value,
-      resultUnit: r.result_unit,
-      receivedAt: r.received_at,
-    })),
-  );
-});
-
-labsInboxRouter.post('/unsolicited/:id/match', (req, res) => {
-  const { patientId } = req.body;
-  const patient = queryOne('SELECT first_name, last_name FROM patients WHERE id = ?', patientId);
-  execute(
-    "UPDATE unsolicited_lab_results SET status = 'matched', patient_name = ? WHERE id = ?",
-    patient ? `${patient.first_name} ${patient.last_name}` : 'Matched',
-    String(req.params.id),
-  );
-  res.json({ ok: true });
-});
+registerLabsInboxRoutes(labsInboxRouter);

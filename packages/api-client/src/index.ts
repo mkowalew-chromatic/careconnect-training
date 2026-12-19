@@ -326,7 +326,15 @@ export const api = {
     updateRule: (engine: string, id: string, data: Partial<BillingRule>) =>
       request<{ ok: boolean }>(`/billing/rules/${engine}/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
     runRules: (engine: string, claimIds: string[]) =>
-      request<{ results: Array<{ claimId: string; applied: string[] }> }>(`/billing/rules/${engine}/run`, {
+      request<{
+        results: Array<{
+          claimId: string;
+          applied: string[];
+          claimNumber?: string | null;
+          passed?: boolean;
+          failures?: string[];
+        }>;
+      }>(`/billing/rules/${engine}/run`, {
         method: 'POST',
         body: JSON.stringify({ claimIds }),
       }),
@@ -384,6 +392,47 @@ export const api = {
   getRecentPatientsReport: () => request<ReportPatient[]>('/reports/recent-patients'),
   getDailyPaymentsReport: () => request<ReportPayment[]>('/reports/daily-payments'),
 
+  /** Back-office worklists: billing, labs inbox, orders, reports and fax. */
+  backoffice: {
+    getClaimScrub: (id: string) => request<ClaimScrubResult>(`/billing/claims/${id}/scrub`),
+    deleteDiagnosis: (claimId: string, dxId: string) =>
+      request<{ ok: boolean }>(`/billing/claims/${claimId}/diagnoses/${dxId}`, { method: 'DELETE' }),
+    getMonthlyBillingSummary: () => request<MonthlyBillingSummary[]>('/billing/summary/monthly'),
+    recordPatientPayment: (patientId: string, data: RecordPaymentInput) =>
+      request<PaymentReceipt>(`/billing/patient-ar/${patientId}/payments`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    sendStatement: (patientId: string) =>
+      request<{ id: string; amount: number; sentAt: string }>(`/billing/patient-ar/${patientId}/statements`, {
+        method: 'POST',
+        body: '{}',
+      }),
+    importEra: (x12Content: string) =>
+      request<EraImportResult>('/billing/eras/import', { method: 'POST', body: JSON.stringify({ x12Content }) }),
+    getLabsInbox: (status: 'inbox' | 'matched' = 'inbox') =>
+      request<UnsolicitedLab[]>(`/labs-inbox/unsolicited?status=${status}`),
+    getLabMatchCandidates: (id: string) =>
+      request<{ result: UnsolicitedLab; candidates: LabMatchCandidate[] }>(`/labs-inbox/unsolicited/${id}/candidates`),
+    getLabHistory: (id: string, patientId: string) =>
+      request<LabHistory>(`/labs-inbox/unsolicited/${id}/history/${patientId}`),
+    matchLab: (id: string, patientId: string) =>
+      request<UnsolicitedLab>(`/labs-inbox/unsolicited/${id}/match`, {
+        method: 'POST',
+        body: JSON.stringify({ patientId }),
+      }),
+    unmatchLab: (id: string) =>
+      request<UnsolicitedLab>(`/labs-inbox/unsolicited/${id}/unmatch`, { method: 'POST', body: '{}' }),
+    getOrders: (kind: OrderKind) => request<OrderListItem[]>(`/${kind}/`),
+    getOpenEncounters: (kind: OrderKind) => request<OpenEncounter[]>(`/${kind}/open-encounters`),
+    getReportsOverview: () => request<ReportsOverview>('/reports/overview'),
+    getVisitsByStatus: () => request<Array<{ status: string; count: number }>>('/reports/visits-by-status'),
+    getPaymentsReceived: () => request<PaymentReceived[]>('/reports/payments-received'),
+    getVitalsHistory: (patientId: string) => request<VitalsHistoryPoint[]>(`/reports/vitals/${patientId}`),
+    getMailedStatements: () => request<MailedStatement[]>('/reports/mailed-statements'),
+    getFax: (id: string) => request<FaxInbound>(`/fax/inbound/${id}`),
+    unmatchFax: (id: string) => request<FaxInbound>(`/fax/inbound/${id}/unmatch`, { method: 'PATCH', body: '{}' }),
+  },
   admin: {
     getEmployees: () => request<Employee[]>('/admin/employees'),
     /** Providers' names, for filtering by provider; readable by all staff. */
@@ -656,6 +705,21 @@ export interface Claim {
   payerName?: string;
   totalAmount: number;
   submittedAt?: string;
+  claimNumber?: string | null;
+  patientId?: string;
+  patientDob?: string | null;
+  patientMrn?: string | null;
+  dateOfService?: string;
+  ageDays?: number | null;
+  renderingProvider?: string | null;
+  denialReason?: string | null;
+  deniedAt?: string | null;
+  insurancePaid?: number;
+  patientPaid?: number;
+  balance?: number;
+  tags?: string[];
+  /** Failed pre-submission checks; present on drafts, ready and rejected claims. */
+  scrubIssues?: number;
 }
 
 export interface ClaimDetail extends Claim {
@@ -668,10 +732,30 @@ export interface Era {
   checkNumber?: string;
   totalAmount: number;
   receivedAt: string;
+  lineCount?: number;
+  postedCount?: number;
+  paidTotal?: number;
 }
 
 export interface EraDetail extends Era {
-  payments: Array<{ id: string; claimId?: string; patientName?: string; paidAmount: number; status: string }>;
+  payments: Array<{
+    id: string;
+    claimId?: string;
+    patientName?: string;
+    paidAmount: number;
+    status: string;
+    claimNumber?: string | null;
+    adjustmentCode?: string | null;
+    adjustmentReason?: string | null;
+    candidates?: Array<{
+      id: string;
+      claimNumber: string | null;
+      dateOfService: string;
+      payerName: string | null;
+      totalAmount: number;
+      patientDob: string | null;
+    }>;
+  }>;
 }
 
 export interface ChargeItem {
@@ -685,6 +769,12 @@ export interface PatientAr {
   patientId: string;
   name: string;
   balance: number;
+  dateOfBirth?: string | null;
+  mrn?: string | null;
+  aging?: { current: number; days31to60: number; days61to90: number; over90: number };
+  openClaims?: number;
+  lastPaymentAt?: string | null;
+  lastStatementAt?: string | null;
 }
 
 export interface FaxMessage {
@@ -693,6 +783,9 @@ export interface FaxMessage {
   subject?: string;
   status: string;
   sentAt?: string;
+  pages?: number | null;
+  patientName?: string | null;
+  createdAt?: string;
 }
 
 export interface FaxInbound {
@@ -701,6 +794,8 @@ export interface FaxInbound {
   status: string;
   patientName?: string | null;
   receivedAt: string;
+  pages?: number | null;
+  patientId?: string | null;
 }
 
 export interface ScribeSession {
@@ -719,6 +814,21 @@ export interface UnsolicitedLab {
   testName: string;
   resultValue?: string;
   resultUnit?: string;
+  receivedAt?: string;
+  reportedName?: string;
+  reportedDob?: string | null;
+  reportedSex?: string | null;
+  orderingProvider?: string | null;
+  performingLab?: string | null;
+  /** H/L against the reference interval, N within it, null when it can't be judged. */
+  flag?: 'H' | 'L' | 'N' | null;
+  referenceRange?: string | null;
+  status?: string;
+  matchedPatientId?: string | null;
+  matchedPatientName?: string | null;
+  matchedPatientMrn?: string | null;
+  matchedAt?: string | null;
+  matchedBy?: string | null;
 }
 
 export interface ReportEncounter {
@@ -809,6 +919,7 @@ export interface BillingPatient {
   lastName: string;
   dateOfBirth: string;
   gender: string;
+  mrn?: string | null;
   balance: number;
 }
 
@@ -816,6 +927,15 @@ export interface BillingPatientDetail extends BillingPatient {
   coverages: Array<{ id: string; payerName: string; memberId?: string; groupNumber?: string; rank: number }>;
   claims: Claim[];
   pendingPayments: number;
+  mrn?: string | null;
+  payments?: Array<{
+    id: string;
+    amount: number;
+    method: string;
+    claimId: string | null;
+    note: string | null;
+    paidAt: string;
+  }>;
 }
 
 export interface MasterRecord {
@@ -850,6 +970,12 @@ export interface EraClaimDetail {
   paidAmount: number;
   status: string;
   adjustments: Array<{ code: string; amount: number; description: string }>;
+  claimNumber?: string | null;
+  payerName?: string;
+  checkNumber?: string | null;
+  receivedAt?: string | null;
+  dateOfService?: string;
+  chargedAmount?: number;
 }
 
 export interface PortalMedication {
@@ -951,6 +1077,125 @@ export interface RefillRequest {
   erxOrderId?: string;
   notes?: string;
   requestedAt: string;
+}
+
+export interface ClaimScrubCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  detail?: string;
+}
+
+export interface ClaimScrubResult {
+  passed: boolean;
+  checks: ClaimScrubCheck[];
+}
+
+export interface MonthlyBillingSummary {
+  month: string;
+  charges: number;
+  insurancePayments: number;
+  patientPayments: number;
+  payments: number;
+}
+
+export interface RecordPaymentInput {
+  amount: number;
+  method: 'cash' | 'check' | 'card' | 'ach';
+  reference?: string;
+  note?: string;
+  claimId?: string;
+  allowOverpayment?: boolean;
+}
+
+export interface PaymentReceipt {
+  id: string;
+  amount: number;
+  method: string;
+  paidAt: string;
+  previousBalance: number;
+  balance: number;
+}
+
+export interface EraImportResult {
+  id: string;
+  payerName: string;
+  checkNumber: string | null;
+  totalAmount: number;
+  lines: number;
+  matched: number;
+}
+
+export interface LabMatchCandidate {
+  id: string;
+  name: string;
+  dateOfBirth: string;
+  sex: string;
+  phone: string | null;
+  mrn: string | null;
+  nameMatch: boolean;
+  dobMatch: boolean;
+  sexMatch: boolean;
+}
+
+export interface LabHistory {
+  testName: string;
+  referenceLow: number | null;
+  referenceHigh: number | null;
+  unit: string | null;
+  points: Array<{ date: string; value: number; unit: string; source: string }>;
+}
+
+export type OrderKind = 'external-labs' | 'inhouse-labs' | 'radiology';
+
+export interface OrderListItem extends ClinicalOrder {
+  name?: string;
+  patientId: string;
+  patientName: string;
+  patientMrn: string | null;
+  visitDate: string | null;
+}
+
+export interface OpenEncounter {
+  id: string;
+  patientName: string;
+  patientMrn: string | null;
+  visitDate: string | null;
+  status: string;
+}
+
+export interface ReportsOverview {
+  today: { scheduled: number; checkedIn: number; completed: number; cancelled: number };
+  noShow: { windowDays: number; noShows: number; kept: number; rate: number | null };
+  openTasks: number;
+  weeks: Array<{ weekStart: string; completed: number; cancelled: number; noShow: number; upcoming: number }>;
+}
+
+export interface PaymentReceived {
+  id: string;
+  date: string;
+  source: 'insurance' | 'patient';
+  from: string;
+  reference: string | null;
+  patientName: string | null;
+  claimNumber: string | null;
+  amount: number;
+}
+
+export interface VitalsHistoryPoint {
+  encounterId: string;
+  visitDate: string;
+  systolic: number;
+  diastolic: number;
+  heartRate: number | null;
+}
+
+export interface MailedStatement {
+  id: string;
+  patientName: string;
+  amount: number;
+  sentAt: string;
+  sentBy: string | null;
 }
 
 export { createWebRTCCall } from './webrtc.js';
