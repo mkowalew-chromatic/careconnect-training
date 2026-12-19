@@ -11,7 +11,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "nx run-many -t dev --projects=@careconnect/api,@careconnect/ehr,@careconnect/portal --parallel=3",
+    "dev": "node scripts/dev.mjs",
     "build": "nx run-many -t build",
     "typecheck": "nx run-many -t typecheck",
     "api:dev": "npm run dev --workspace=@careconnect/api",

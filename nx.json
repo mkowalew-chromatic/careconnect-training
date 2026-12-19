@@ -60,5 +60,6 @@
       "inputs": ["default", "^default", "buildEnvironment"],
       "outputs": ["{projectRoot}/storybook-static"]
     }
-  }
+  },
+  "analytics": false
 }

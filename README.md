@@ -54,7 +54,7 @@ Each trainee connects their own training project. The starter has no Chromatic c
 
 ## Run the clinic
 
-After installing dependencies, run `npm run dev` to see the components in the staff and patient apps. Each teammate has a separate local SQLite database.
+After installing dependencies, run `npm run dev` to see the components in the staff and patient apps. When the terminal prints "CareConnect is ready" with the addresses below, the apps are up; the command keeps running until you stop it with Ctrl+C. Each teammate has a separate local SQLite database.
 
 | Open                                    | Training account          |
 | --------------------------------------- | ------------------------- |
