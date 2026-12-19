@@ -21,9 +21,9 @@
   color: var(--cc-text);
 }
 .cc-date-picker__input:focus {
-  outline: none;
   border-color: var(--cc-primary);
-  box-shadow: 0 0 0 3px var(--cc-primary-subtle);
+  outline: 2px solid var(--cc-primary);
+  outline-offset: 1px;
 }
 .cc-date-picker__input--error {
   border-color: var(--cc-error-text);

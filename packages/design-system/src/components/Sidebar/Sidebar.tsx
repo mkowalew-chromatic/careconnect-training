@@ -14,17 +14,27 @@ export interface SidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelec
   items: SidebarItem[];
   footer?: string;
   onItemSelect?: (id: string) => void;
+  /** Accessible name of the navigation landmark. Must differ from the app's main navigation. */
+  label?: string;
 }
 
-export function Sidebar({ items, footer, onItemSelect, className, ...props }: SidebarProps) {
+export function Sidebar({
+  items,
+  footer,
+  onItemSelect,
+  label = 'Section navigation',
+  className,
+  ...props
+}: SidebarProps) {
   return (
-    <nav className={clsx('cc-sidebar', className)} aria-label="Main navigation" {...props}>
+    <nav className={clsx('cc-sidebar', className)} aria-label={label} {...props}>
       <ul className="cc-sidebar__list">
         {items.map((item) => (
           <li key={item.id}>
             <button
               type="button"
               className={clsx('cc-sidebar__item', item.active && 'cc-sidebar__item--active')}
+              aria-current={item.active ? 'page' : undefined}
               onClick={() => onItemSelect?.(item.id)}
             >
               {item.icon && (

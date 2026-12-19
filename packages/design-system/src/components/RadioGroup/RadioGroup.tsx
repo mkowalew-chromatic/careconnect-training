@@ -38,7 +38,7 @@ export function RadioGroup({
               name={name}
               value={opt.value}
               checked={value !== undefined ? value === opt.value : undefined}
-              defaultChecked={defaultValue === opt.value}
+              defaultChecked={value === undefined ? defaultValue === opt.value : undefined}
               onChange={onChange}
               className="cc-radio__input"
             />

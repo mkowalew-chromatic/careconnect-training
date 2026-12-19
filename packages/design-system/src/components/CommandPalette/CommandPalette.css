@@ -75,3 +75,25 @@
   font-size: var(--cc-text-xs);
   color: var(--cc-text-muted);
 }
+.cc-command-palette__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cc-command-palette__item-label {
+  font-weight: 500;
+}
+.cc-command-palette__item-description {
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.cc-command-palette__item--active .cc-command-palette__item-description {
+  color: var(--cc-primary-text);
+}
+.cc-command-palette__results:empty {
+  display: none;
+}
+.cc-command-palette__status:empty {
+  display: none;
+}

@@ -59,7 +59,6 @@ export default [
       '@nx/enforce-module-boundaries': [
         'error',
         {
-          allow: ['../../scripts/vite-chart-manual-chunks'],
           depConstraints: Object.entries(allowed).map(([name, deps]) => ({
             sourceTag: 'project:' + name,
             onlyDependOnLibsWithTags: deps.map((d) => 'project:' + d),

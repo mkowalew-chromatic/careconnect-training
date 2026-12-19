@@ -34,12 +34,45 @@
 
 .cc-navbar__nav {
   display: flex;
-  gap: var(--cc-space-1);
   flex: 1;
+  min-width: 0;
+}
+
+.cc-navbar__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-navbar__menu-button {
+  display: none;
+  align-items: center;
+  gap: var(--cc-space-2);
+  min-height: 40px;
+  padding: var(--cc-space-2) var(--cc-space-3);
+  font: inherit;
+  font-size: var(--cc-text-sm);
+  font-weight: 500;
+  color: var(--cc-text);
+  background: transparent;
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+  cursor: pointer;
+}
+
+.cc-navbar__menu-button:hover {
+  background: var(--cc-bg-muted);
 }
 
 .cc-navbar__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: var(--cc-space-2) var(--cc-space-3);
+  text-decoration: none;
   font-family: var(--cc-font-body);
   font-size: var(--cc-text-sm);
   font-weight: 500;
@@ -131,17 +164,66 @@
   gap: var(--cc-space-4);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .cc-navbar__inner {
-    padding: 0 var(--cc-space-4);
     gap: var(--cc-space-4);
   }
 
-  .cc-navbar__nav {
-    overflow-x: auto;
+  .cc-navbar__domain {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .cc-navbar__inner {
+    position: relative;
+    padding: 0 var(--cc-space-4);
+    gap: var(--cc-space-3);
   }
 
-  .cc-navbar__domain {
+  .cc-navbar__menu-button {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .cc-navbar__nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--cc-space-2) var(--cc-space-4) var(--cc-space-4);
+    background: var(--cc-bg-elevated);
+    border-bottom: 1px solid var(--cc-border);
+    box-shadow: var(--cc-shadow-md, var(--cc-shadow-sm));
+  }
+
+  .cc-navbar__nav--open {
+    display: block;
+  }
+
+  .cc-navbar__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .cc-navbar__link {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .cc-navbar__actions {
+    gap: var(--cc-space-2);
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-navbar__inner {
+    padding: 0 var(--cc-space-3);
+    gap: var(--cc-space-2);
+  }
+
+  .cc-logo__text {
     display: none;
   }
 }

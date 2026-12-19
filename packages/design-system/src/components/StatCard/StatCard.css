@@ -42,6 +42,20 @@
   color: var(--cc-text-muted);
 }
 .cc-stat-card__sparkline {
-  height: 48px;
+  display: block;
+  width: 100%;
+  height: 40px;
   margin-top: var(--cc-space-3);
+  overflow: visible;
+}
+.cc-stat-card__sparkline-area {
+  fill: var(--cc-primary);
+  fill-opacity: 0.12;
+}
+.cc-stat-card__sparkline-line {
+  fill: none;
+  stroke: var(--cc-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }

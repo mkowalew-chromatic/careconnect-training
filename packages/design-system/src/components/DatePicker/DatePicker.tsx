@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import type { InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes } from 'react';
 import './DatePicker.css';
 
 export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -9,7 +9,9 @@ export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputEleme
 }
 
 export function DatePicker({ label, error, fullWidth, className, id, ...props }: DatePickerProps) {
-  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+  const autoId = useId();
+  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-') ?? autoId;
+  const errorId = `${inputId}-error`;
   return (
     <div className={clsx('cc-date-picker', fullWidth && 'cc-date-picker--full')}>
       {label && (
@@ -21,9 +23,15 @@ export function DatePicker({ label, error, fullWidth, className, id, ...props }:
         id={inputId}
         type="date"
         className={clsx('cc-date-picker__input', error && 'cc-date-picker__input--error', className)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         {...props}
       />
-      {error && <span className="cc-date-picker__error">{error}</span>}
+      {error && (
+        <span id={errorId} className="cc-date-picker__error">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

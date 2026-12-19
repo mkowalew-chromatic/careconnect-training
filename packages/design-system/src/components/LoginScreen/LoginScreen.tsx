@@ -36,6 +36,12 @@ export interface LoginScreenProps {
   logo?: ReactNode;
   appVersion?: string;
   designSystemVersion?: string;
+  /**
+   * Which text is the page's `<h1>`. `'headline'` (default) keeps the marketing headline as the h1;
+   * `'form'` makes the form title the h1 and renders the headline as a paragraph, for staff sign-in
+   * pages where the task is the point of the page.
+   */
+  primaryHeading?: 'headline' | 'form';
 }
 
 function CareConnectMark() {
@@ -75,7 +81,10 @@ export function LoginScreen({
   logo,
   appVersion,
   designSystemVersion,
+  primaryHeading = 'headline',
 }: LoginScreenProps) {
+  const HeadlineTag = primaryHeading === 'form' ? 'p' : 'h1';
+  const FormTitleTag = primaryHeading === 'form' ? 'h1' : 'h2';
   const versionParts = [
     appVersion && `v${appVersion}`,
     designSystemVersion && `Design System v${designSystemVersion}`,
@@ -93,7 +102,7 @@ export function LoginScreen({
           </header>
 
           <div className="cc-login-screen__brand-body">
-            <h1 className="cc-login-screen__headline">
+            <HeadlineTag className="cc-login-screen__headline">
               {headline}
               {headlineHighlight && (
                 <>
@@ -101,7 +110,7 @@ export function LoginScreen({
                   <span className="cc-login-screen__headline-accent">{headlineHighlight}</span>
                 </>
               )}
-            </h1>
+            </HeadlineTag>
             <p className="cc-login-screen__description">{description}</p>
           </div>
 
@@ -130,7 +139,7 @@ export function LoginScreen({
       <main className="cc-login-screen__form-panel">
         <div className="cc-login-screen__form-wrap">
           <header className="cc-login-screen__form-header">
-            <h2 className="cc-login-screen__form-title">{formTitle}</h2>
+            <FormTitleTag className="cc-login-screen__form-title">{formTitle}</FormTitleTag>
             <p className="cc-login-screen__form-subtitle">{formSubtitle}</p>
           </header>
 

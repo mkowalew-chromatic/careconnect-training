@@ -1,0 +1,328 @@
+/*
+ * EHR-scoped text colours. The shared tokens --cc-text-secondary (#7D8899, 3.6:1) and
+ * --cc-text-muted (#8B95A5, 3.0:1) and the status text tokens --cc-success-text (#2A9D8F) and
+ * --cc-warning-text (#C08A12) fail WCAG AA for body text. They are corrected here, for the staff
+ * EHR only (same values as the patient portal), so the design-system defaults and the training
+ * baseline stories stay unchanged until the tokens themselves are revised. Each value passes 4.5:1
+ * on every EHR surface: white, --cc-bg, --cc-bg-muted (#EEF2F5) and the subtle status tints.
+ * Dark theme keeps its own tokens (theme-dark.css), which already pass.
+ */
+:root:not([data-theme='dark']) .ehr-app {
+  --cc-text-secondary: #5b6676;
+  --cc-text-muted: #636e7e;
+  --cc-success-text: #20776c;
+  --cc-warning-text: #8a5f00;
+}
+
+.ehr-app {
+  min-height: 100vh;
+  background: var(--cc-bg);
+  color: var(--cc-text);
+}
+
+::selection {
+  background: var(--cc-primary-subtle);
+  color: var(--cc-text);
+}
+
+.ehr-shell {
+  min-height: 100vh;
+  background: var(--cc-bg);
+}
+
+.ehr-main:focus {
+  outline: none;
+}
+
+/* Skip link: off-screen until focused, then pinned above the header. */
+.ehr-skip-link {
+  position: absolute;
+  top: var(--cc-space-2);
+  left: var(--cc-space-2);
+  z-index: 300;
+  padding: var(--cc-space-2) var(--cc-space-4);
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  color: var(--cc-text-inverse, #fff);
+  background: var(--cc-primary);
+  border-radius: var(--cc-radius-md);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.ehr-skip-link:focus {
+  transform: none;
+}
+
+/* Header actions */
+.ehr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+}
+
+.ehr-search-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  min-height: 36px;
+  padding: 0 var(--cc-space-2) 0 var(--cc-space-3);
+  font: inherit;
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+  background: var(--cc-bg);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+  cursor: pointer;
+}
+
+.ehr-search-button:hover {
+  color: var(--cc-text);
+  border-color: var(--cc-border-strong);
+}
+
+.ehr-search-button__kbd,
+.cc-command-palette__footer kbd {
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-sm);
+}
+
+/* User menu */
+.ehr-user-menu {
+  position: relative;
+}
+
+.ehr-user-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  min-height: 40px;
+  padding: 2px var(--cc-space-2) 2px 2px;
+  font: inherit;
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--cc-radius-full);
+  cursor: pointer;
+}
+
+.ehr-user-menu__button:hover,
+.ehr-user-menu__button[aria-expanded='true'] {
+  background: var(--cc-bg-muted);
+}
+
+.ehr-user-menu__chevron {
+  color: var(--cc-text-secondary);
+}
+
+.ehr-user-menu__panel {
+  position: absolute;
+  top: calc(100% + var(--cc-space-2));
+  right: 0;
+  z-index: 200;
+  width: 260px;
+  padding: var(--cc-space-2);
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-lg);
+  box-shadow: var(--cc-shadow-lg);
+}
+
+.ehr-user-menu__identity {
+  padding: var(--cc-space-2) var(--cc-space-3) var(--cc-space-3);
+  border-bottom: 1px solid var(--cc-border);
+  margin-bottom: var(--cc-space-1);
+}
+
+.ehr-user-menu__identity-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--cc-text-sm);
+}
+
+.ehr-user-menu__identity-meta {
+  margin: 2px 0 0;
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ehr-user-menu__switch {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--cc-space-3);
+  border-radius: var(--cc-radius-md);
+}
+
+.ehr-user-menu__switch:hover,
+.ehr-user-menu__item:hover {
+  background: var(--cc-bg-muted);
+}
+
+.ehr-user-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--cc-space-3);
+  font: inherit;
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text);
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--cc-radius-md);
+  cursor: pointer;
+}
+
+/* Section sub-navigation (billing) */
+.ehr-subnav {
+  padding: var(--cc-space-2) var(--cc-space-6);
+  background: var(--cc-bg-elevated);
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.ehr-subnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-1);
+  max-width: 1352px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.ehr-subnav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--cc-space-3);
+  font-size: var(--cc-text-sm);
+  font-weight: 500;
+  color: var(--cc-text-secondary);
+  text-decoration: none;
+  border-radius: var(--cc-radius-md);
+}
+
+.ehr-subnav__link:hover {
+  color: var(--cc-text);
+  background: var(--cc-bg-muted);
+}
+
+.ehr-subnav__link[aria-current='page'] {
+  color: var(--cc-primary-text);
+  background: var(--cc-primary-subtle);
+  font-weight: 600;
+}
+
+/* Not found and error pages */
+.ehr-status-page {
+  max-width: 640px;
+  margin: var(--cc-space-12) auto;
+  padding: 0 var(--cc-space-6);
+}
+
+.ehr-status-page__title {
+  margin: 0 0 var(--cc-space-3);
+  font-size: var(--cc-text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.ehr-status-page__text {
+  margin: 0 0 var(--cc-space-6);
+  color: var(--cc-text-secondary);
+  line-height: 1.6;
+}
+
+.ehr-status-page__path {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--cc-text);
+  overflow-wrap: anywhere;
+}
+
+.ehr-status-page__detail {
+  margin: 0 0 var(--cc-space-6);
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+}
+
+.ehr-status-page__detail summary {
+  cursor: pointer;
+}
+
+.ehr-status-page__detail code {
+  display: block;
+  margin-top: var(--cc-space-2);
+  padding: var(--cc-space-3);
+  background: var(--cc-bg-muted);
+  border-radius: var(--cc-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.ehr-status-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-4);
+}
+
+.ehr-status-page__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--cc-space-4);
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  color: var(--cc-text-inverse, #fff);
+  background: var(--cc-primary);
+  border-radius: var(--cc-radius-md);
+  text-decoration: none;
+}
+
+.ehr-status-page__button:hover {
+  background: var(--cc-primary-dark);
+}
+
+.ehr-status-page__link {
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  color: var(--cc-primary-text);
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .ehr-user-menu__name,
+  .ehr-search-button__kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .ehr-search-button__label {
+    display: none;
+  }
+
+  .ehr-search-button {
+    width: 40px;
+    min-height: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ehr-user-menu__chevron {
+    display: none;
+  }
+
+  .ehr-subnav {
+    padding: var(--cc-space-2) var(--cc-space-3);
+  }
+}

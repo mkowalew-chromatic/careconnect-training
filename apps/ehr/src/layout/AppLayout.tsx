@@ -1,41 +1,51 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Avatar,
-  Button,
   CareConnectLogo,
   CommandPalette,
   Navbar,
-  type NavItem,
   type CommandItem,
+  type NavItem,
+  type NavbarLinkProps,
 } from '@careconnect/design-system';
 import { useAuth } from '../context/AuthContext';
 import { useHasRole } from '../components/RequireRole';
 import { BILLING_VIEW_ROLES } from '../pages/billing/permissions';
+import { ADMIN_ROLES, CLINICAL_ROLES, homePathFor } from '../shell/roles';
+import { RouteErrorBoundary } from '../shell/RouteErrorBoundary';
+import { UserMenu } from '../shell/UserMenu';
+import { rememberPatient, usePatientCommands } from '../shell/usePatientCommands';
 
-const navItems: NavItem[] = [
-  { id: 'tracking-board', label: 'Tracking Board' },
-  { id: 'patients', label: 'Patients' },
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'fax', label: 'Fax' },
-  { id: 'labs-inbox', label: 'Lab Inbox' },
-  { id: 'admin', label: 'Admin' },
-  { id: 'billing', label: 'Billing' },
-  { id: 'reports', label: 'Reports' },
+interface ShellNavItem extends NavItem {
+  href: string;
+  /** Route prefixes that mark this item as the current section. */
+  match: string[];
+  roles?: 'admin' | 'billing' | 'clinical';
+}
+
+const NAV_ITEMS: ShellNavItem[] = [
+  {
+    id: 'tracking-board',
+    label: 'Tracking board',
+    href: '/visits',
+    match: ['/visits', '/visit/', '/encounter/', '/telemed/'],
+    roles: 'clinical',
+  },
+  { id: 'patients', roles: 'clinical', label: 'Patients', href: '/patients', match: ['/patients', '/patient/'] },
+  { id: 'tasks', roles: 'clinical', label: 'Tasks', href: '/tasks', match: ['/tasks'] },
+  { id: 'fax', roles: 'clinical', label: 'Fax', href: '/fax', match: ['/fax'] },
+  { id: 'labs-inbox', roles: 'clinical', label: 'Lab inbox', href: '/labs-inbox', match: ['/labs', '/radiology'] },
+  { id: 'billing', label: 'Billing', href: '/billing/claims', match: ['/billing'], roles: 'billing' },
+  { id: 'reports', label: 'Reports', href: '/reports', match: ['/reports'] },
+  { id: 'admin', label: 'Admin', href: '/admin', match: ['/admin'], roles: 'admin' },
 ];
 
-const routeMap: Record<string, string> = {
-  'tracking-board': '/visits',
-  patients: '/patients',
-  tasks: '/tasks',
-  fax: '/fax',
-  'labs-inbox': '/labs-inbox',
-  admin: '/admin',
-  billing: '/billing/claims',
-  reports: '/reports',
-};
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+const SHORTCUT = isMac ? '⌘K' : 'Ctrl+K';
 
-const pathToNav: Record<string, string> = Object.fromEntries(Object.entries(routeMap).map(([k, v]) => [v, k]));
+function renderRouterLink({ href, ...props }: NavbarLinkProps) {
+  return <Link to={href} {...props} />;
+}
 
 export function AppLayout() {
   const navigate = useNavigate();
@@ -43,40 +53,71 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const canViewBilling = useHasRole(BILLING_VIEW_ROLES);
-  const visibleNavItems = useMemo(() => navItems.filter((i) => i.id !== 'billing' || canViewBilling), [canViewBilling]);
+  const canAdmin = useHasRole(ADMIN_ROLES);
+  const isClinical = useHasRole(CLINICAL_ROLES);
+  // Billing-only users cannot read patients or visits, so they get no patient search.
+  const patientSearch = usePatientCommands(paletteOpen && isClinical);
+
+  const visibleNavItems = useMemo(
+    () =>
+      NAV_ITEMS.filter((item) => {
+        if (item.roles === 'billing') return canViewBilling;
+        if (item.roles === 'admin') return canAdmin;
+        if (item.roles === 'clinical') return isClinical;
+        return true;
+      }),
+    [canViewBilling, canAdmin, isClinical],
+  );
+
+  // A clinical page opened by a non-clinical role (an old link, a bookmark) goes to that role's start page.
+  const clinicalOnly = NAV_ITEMS.filter((item) => item.roles === 'clinical').flatMap((item) => item.match);
+  const blocked = !isClinical && clinicalOnly.some((prefix) => location.pathname.startsWith(prefix));
 
   const activeNav =
-    pathToNav[location.pathname.split('/').slice(0, 2).join('/') || '/visits'] ??
-    (location.pathname.startsWith('/patient')
-      ? 'patients'
-      : location.pathname.startsWith('/admin')
-        ? 'admin'
-        : location.pathname.startsWith('/billing')
-          ? 'billing'
-          : location.pathname.startsWith('/fax')
-            ? 'fax'
-            : location.pathname.startsWith('/labs')
-              ? 'labs-inbox'
-              : location.pathname.startsWith('/visit')
-                ? 'tracking-board'
-                : 'tracking-board');
+    visibleNavItems.find((item) => item.match.some((prefix) => location.pathname.startsWith(prefix)))?.id ?? '';
 
-  const commandItems: CommandItem[] = useMemo(
-    () => [
-      { id: 'visits', label: 'Tracking Board', group: 'Navigate', onSelect: () => navigate('/visits') },
-      { id: 'patients', label: 'Patients', group: 'Navigate', onSelect: () => navigate('/patients') },
-      { id: 'tasks', label: 'Tasks', group: 'Navigate', onSelect: () => navigate('/tasks') },
-      { id: 'fax', label: 'Fax', group: 'Navigate', onSelect: () => navigate('/fax') },
-      { id: 'labs', label: 'Lab Inbox', group: 'Navigate', onSelect: () => navigate('/labs-inbox') },
-      { id: 'reports', label: 'Reports', group: 'Navigate', onSelect: () => navigate('/reports') },
-      { id: 'admin', label: 'Administration', group: 'Navigate', onSelect: () => navigate('/admin') },
-      ...(canViewBilling
-        ? [{ id: 'billing', label: 'Billing', group: 'Navigate', onSelect: () => navigate('/billing/claims') }]
-        : []),
-      { id: 'add-visit', label: 'Add walk-in visit', group: 'Actions', onSelect: () => navigate('/visits/add') },
-    ],
-    [navigate, canViewBilling],
-  );
+  // Remember charts opened from anywhere, so the palette can offer them as recent patients.
+  useEffect(() => {
+    const match = matchPath('/patient/:id/*', location.pathname) ?? matchPath('/patient/:id', location.pathname);
+    if (match?.params.id) rememberPatient(match.params.id);
+  }, [location.pathname]);
+
+  const { query: paletteQuery, results: patientResults, isRecent, describe } = patientSearch;
+  const commandItems: CommandItem[] = useMemo(() => {
+    const q = paletteQuery.trim().toLowerCase();
+    const patients: CommandItem[] = patientResults.map((p) => ({
+      id: `patient-${p.id}`,
+      group: isRecent ? 'Recent patients' : 'Patients',
+      label: `${p.lastName}, ${p.firstName}`,
+      description: describe(p),
+      onSelect: () => {
+        rememberPatient(p.id);
+        navigate(`/patient/${p.id}`);
+      },
+    }));
+    const actions: CommandItem[] = !isClinical
+      ? []
+      : [
+          {
+            id: 'new-walk-in',
+            label: 'New walk-in',
+            group: 'Actions',
+            keywords: 'add visit check in',
+            onSelect: () => navigate('/visits/add'),
+          },
+        ];
+    const pages: CommandItem[] = visibleNavItems.map((item) => ({
+      id: `go-${item.id}`,
+      label: item.label,
+      group: 'Go to',
+      keywords: item.id === 'admin' ? 'administration settings employees' : undefined,
+      onSelect: () => navigate(item.href),
+    }));
+    const commands = [...actions, ...pages].filter(
+      (item) => !q || item.label.toLowerCase().includes(q) || item.keywords?.includes(q),
+    );
+    return [...patients, ...commands];
+  }, [paletteQuery, patientResults, isRecent, describe, visibleNavItems, navigate, isClinical]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -89,35 +130,67 @@ export function AppLayout() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleNavigate = (id: string) => {
-    navigate(routeMap[id] ?? '/visits');
-  };
+  const emptyMessage = patientSearch.error
+    ? 'Patients could not be loaded. Check the connection and try again.'
+    : patientSearch.query.trim()
+      ? 'No patient or page matches. Search by patient name or email.'
+      : 'Type a patient name or email.';
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cc-bg)' }}>
+    <div className="ehr-shell">
+      <a className="ehr-skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Navbar
         logo={<CareConnectLogo />}
-        domain="se-tools.net"
+        domain={import.meta.env.DEV ? 'se-tools.net' : undefined}
         items={visibleNavItems}
         activeItem={activeNav}
-        onNavigate={handleNavigate}
+        renderLink={renderRouterLink}
+        navLabel="Main navigation"
         userMenu={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Button size="sm" variant="ghost" onClick={() => setPaletteOpen(true)}>
-              ⌘K
-            </Button>
-            <span style={{ fontSize: 'var(--cc-text-sm)', color: 'var(--cc-text-secondary)' }}>
-              {user?.firstName} {user?.lastName}
-            </span>
-            <Avatar name={`${user?.firstName} ${user?.lastName}`} size="sm" />
-            <Button size="sm" variant="ghost" onClick={logout}>
-              Logout
-            </Button>
+          <div className="ehr-header-actions">
+            <button
+              type="button"
+              className="ehr-search-button"
+              aria-label={`Search patients and pages (${SHORTCUT})`}
+              aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+              onClick={() => setPaletteOpen(true)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span className="ehr-search-button__label">Search</span>
+              <kbd className="ehr-search-button__kbd" aria-hidden>
+                {SHORTCUT}
+              </kbd>
+            </button>
+            <UserMenu user={user} onSignOut={logout} />
           </div>
         }
       />
-      <Outlet />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={commandItems} />
+      <div id="main-content" className="ehr-main" tabIndex={-1}>
+        <RouteErrorBoundary resetKey={location.pathname}>
+          {blocked ? <Navigate to={homePathFor(user?.role)} replace /> : <Outlet />}
+        </RouteErrorBoundary>
+      </div>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={commandItems}
+        label="Search patients and pages"
+        placeholder="Search patients by name or email…"
+        onQueryChange={patientSearch.setQuery}
+        shouldFilter={false}
+        loading={patientSearch.loading}
+        emptyMessage={emptyMessage}
+        footer={
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close
+          </span>
+        }
+      />
     </div>
   );
 }

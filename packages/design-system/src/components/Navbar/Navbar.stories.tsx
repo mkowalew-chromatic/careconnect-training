@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 import { Avatar } from '../Avatar';
 import { CareConnectLogo, Navbar } from './Navbar';
 
@@ -67,4 +68,34 @@ export const Active: Story = {
       userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
     />
   ),
+};
+
+const linkItems = [
+  { id: 'tracking-board', label: 'Tracking board', href: '#visits' },
+  { id: 'patients', label: 'Patients', href: '#patients' },
+  { id: 'tasks', label: 'Tasks', href: '#tasks' },
+  { id: 'reports', label: 'Reports', href: '#reports' },
+];
+
+// Items with href render as links; the current one carries aria-current="page".
+export const Links: Story = {
+  render: () => (
+    <Navbar
+      logo={<CareConnectLogo />}
+      items={linkItems}
+      activeItem="patients"
+      userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Patients' })).toHaveAttribute('aria-current', 'page');
+    await expect(canvas.getByRole('link', { name: 'Tasks' })).toHaveAttribute('href', '#tasks');
+  },
+};
+
+// Narrow screens (768 px and below): the links move behind a menu button. Open it from the canvas.
+export const NarrowMenu: Story = {
+  ...Links,
+  play: undefined,
+  globals: { viewport: { value: 'mobile', isRotated: false } },
 };

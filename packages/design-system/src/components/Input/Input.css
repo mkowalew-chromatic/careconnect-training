@@ -27,7 +27,8 @@
 
 .cc-input__container:focus-within {
   border-color: var(--cc-primary);
-  box-shadow: 0 0 0 3px var(--cc-primary-subtle);
+  outline: 2px solid var(--cc-primary);
+  outline-offset: 1px;
 }
 
 .cc-input__container--error {
@@ -70,8 +71,8 @@
 
 .cc-select:focus {
   border-color: var(--cc-primary);
-  box-shadow: 0 0 0 3px var(--cc-primary-subtle);
-  outline: none;
+  outline: 2px solid var(--cc-primary);
+  outline-offset: 1px;
 }
 
 .cc-input__error {
