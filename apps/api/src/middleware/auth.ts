@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { randomBytes } from 'node:crypto';
-import { parse } from 'cookie';
+import { parseCookie } from 'cookie';
 import { queryOne } from '../db/helpers.js';
 import type { UserRole, AuthUser } from '@careconnect/types';
 
@@ -23,7 +23,7 @@ function cookieName(req: Request) {
 }
 function credential(req: Request) {
   const name = cookieName(req);
-  return name ? parse(req.headers.cookie ?? '')[name] : req.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
+  return name ? parseCookie(req.headers.cookie ?? '')[name] : req.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
 }
 export function revoke(req: Request, res: Response) {
   sessions.delete(credential(req) ?? '');
