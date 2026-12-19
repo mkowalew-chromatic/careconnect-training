@@ -16,7 +16,6 @@ export const SEEDED_PATIENT_COUNT = 12;
 type DemoPatientSpec = {
   firstName: string;
   lastName: string;
-  email: string;
   payerName: string;
   memberId: string;
   pharmacy: string;
@@ -25,7 +24,6 @@ type DemoPatientSpec = {
   approvedRefillMed: string;
   claimAmount: number;
   partialPayment: number;
-  hasPortal: boolean;
   providerIndex: number;
   patientIndex: number;
 };
@@ -225,20 +223,11 @@ function getStaffId(): string | null {
 function buildPatientSpec(row: Record<string, unknown>, index: number): DemoPatientSpec {
   const firstName = String(row.first_name);
   const lastName = String(row.last_name);
-  const email = String(row.email ?? '');
   const meds = MED_POOL[index % MED_POOL.length];
   const payerName = PAYERS[index % PAYERS.length];
-  const isAlice = firstName === 'Alice' && lastName === 'Smith';
-  const isBob = firstName === 'Bob' && lastName === 'Johnson';
-  const hasPortal = email.endsWith('@se-tools.net') || isAlice || isBob;
-
   return {
     firstName,
     lastName,
-    email:
-      hasPortal && !email.endsWith('@se-tools.net')
-        ? `${firstName.toLowerCase()}.${lastName.toLowerCase()}@se-tools.net`
-        : email || `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
     payerName,
     memberId: `${payerName.slice(0, 4).toUpperCase()}-${firstName.toUpperCase()}-${100 + index}`,
     pharmacy: PHARMACIES[index % PHARMACIES.length],
@@ -247,7 +236,6 @@ function buildPatientSpec(row: Record<string, unknown>, index: number): DemoPati
     approvedRefillMed: meds[1].medication,
     claimAmount: 125 + (index % 4) * 45,
     partialPayment: 40 + (index % 3) * 15,
-    hasPortal,
     providerIndex: index % 2,
     patientIndex: index,
   };
@@ -259,10 +247,6 @@ function findPatient(spec: DemoPatientSpec): Record<string, unknown> | undefined
     spec.firstName,
     spec.lastName,
   );
-}
-
-function ensurePatientEmail(patientId: string, email: string) {
-  execute('UPDATE patients SET email = ? WHERE id = ?', email, patientId);
 }
 
 function ensureCoverage(patientId: string, spec: DemoPatientSpec) {
@@ -781,7 +765,6 @@ function seedDemoPatient(spec: DemoPatientSpec) {
   const patientId = String(patient.id);
   const fullName = `${spec.firstName} ${spec.lastName}`;
 
-  ensurePatientEmail(patientId, spec.email);
   ensureCoverage(patientId, spec);
 
   for (const visit of PATIENT_TIMELINE) {
@@ -798,7 +781,9 @@ function seedDemoPatient(spec: DemoPatientSpec) {
   ensurePatientTask(patientId, `Review chart — ${fullName}`, 40, 'completed');
   ensurePatientTask(patientId, `Schedule follow-up — ${fullName}`, 8, 'open');
 
-  if (spec.hasPortal) ensurePortalWorkflows(patientId, spec);
+  if (queryOne("SELECT id FROM users WHERE patient_id = ? AND role = 'Patient'", patientId)) {
+    ensurePortalWorkflows(patientId, spec);
+  }
 }
 
 function ensureHistoricalEras() {
@@ -937,7 +922,7 @@ export function ensureDemoPatientWorkflows() {
   if (!queryOne('SELECT id FROM patients LIMIT 1')) return;
 
   const patients = queryAll(
-    'SELECT id, first_name, last_name, email FROM patients ORDER BY created_at LIMIT ?',
+    'SELECT id, first_name, last_name FROM patients ORDER BY created_at LIMIT ?',
     SEEDED_PATIENT_COUNT,
   );
   for (let i = 0; i < patients.length; i++) {

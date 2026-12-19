@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
-export const Filled: Story = { args: { value: 'alice.smith@se-tools.net' } };
+export const Filled: Story = { args: { value: 'alice.smith@example.com' } };
 export const Password: Story = { args: { label: 'Password', secureTextEntry: true, value: 'not-the-password' } };
 export const WithHint: Story = { args: { label: 'Phone', hint: 'We text you a reminder the day before.' } };
 export const WithError: Story = { args: { value: 'alice@', error: 'Enter a valid email address' } };

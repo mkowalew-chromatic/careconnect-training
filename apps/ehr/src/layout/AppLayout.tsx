@@ -143,7 +143,7 @@ export function AppLayout() {
       </a>
       <Navbar
         logo={<CareConnectLogo />}
-        domain={import.meta.env.DEV ? 'se-tools.net' : undefined}
+        domain={import.meta.env.DEV ? 'example.com' : undefined}
         items={visibleNavItems}
         activeItem={activeNav}
         renderLink={renderRouterLink}

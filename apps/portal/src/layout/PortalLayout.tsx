@@ -34,7 +34,7 @@ export function PortalLayout() {
         <Link to="/" className="portal-header__brand">
           <CareConnectLogo />
         </Link>
-        {SHOW_DEMO_CHROME && <span className="portal-header__domain">se-tools.net</span>}
+        {SHOW_DEMO_CHROME && <span className="portal-header__domain">example.com</span>}
         <nav className="portal-nav" aria-label="Patient portal">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -72,7 +72,7 @@ export function PortalLayout() {
       <footer className="portal-footer">
         <p>
           &copy; {new Date().getFullYear()} CareConnect
-          {SHOW_DEMO_CHROME && ' · se-tools.net · Demo environment'}
+          {SHOW_DEMO_CHROME && ' · example.com · Demo environment'}
         </p>
       </footer>
     </div>

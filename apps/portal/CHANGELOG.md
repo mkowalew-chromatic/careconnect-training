@@ -112,7 +112,7 @@
 
 ### Patch Changes
 
-- b8b8a38: Bump `@careconnect/design-system` to 0.3.0. See the [release notes](https://github.com/mkowalew-dev/careconnect-design-system/releases/tag/v0.3.0).
+- b8b8a38: Bump `@careconnect/design-system` to 0.3.0.
   - @careconnect/types@1.0.1
   - @careconnect/api-client@1.0.1
 

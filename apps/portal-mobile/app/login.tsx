@@ -6,7 +6,7 @@ import { LoginScreen } from '../src/screens/LoginScreen';
 
 export default function LoginRoute() {
   const { login } = useAuth();
-  const [email, setEmail] = useState(__DEV__ ? 'alice.smith@se-tools.net' : '');
+  const [email, setEmail] = useState(__DEV__ ? 'alice.smith@example.com' : '');
   const [password, setPassword] = useState(__DEV__ ? 'CareConnect1!' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,7 +32,7 @@ export default function LoginRoute() {
       onSubmit={submit}
       error={error}
       loading={loading}
-      demoHint={__DEV__ ? 'alice.smith@se-tools.net / CareConnect1!' : undefined}
+      demoHint={__DEV__ ? 'alice.smith@example.com / CareConnect1!' : undefined}
       appVersion={appVersion}
       designSystemVersion={DESIGN_SYSTEM_NATIVE_VERSION}
     />

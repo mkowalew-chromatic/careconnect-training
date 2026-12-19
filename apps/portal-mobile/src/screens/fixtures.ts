@@ -17,7 +17,7 @@ const at = (month: number, day: number, hour: number, minute = 0) =>
 
 export const patientUser: AuthUser = {
   id: 'u-alice',
-  email: 'alice.smith@se-tools.net',
+  email: 'alice.smith@example.com',
   firstName: 'Alice',
   lastName: 'Smith',
   role: 'Patient',
@@ -31,7 +31,7 @@ const alice: Patient = {
   dateOfBirth: '1988-04-12',
   gender: 'female',
   phone: '(555) 010-2231',
-  email: 'alice.smith@se-tools.net',
+  email: 'alice.smith@example.com',
 };
 
 export const alicePatient = alice;

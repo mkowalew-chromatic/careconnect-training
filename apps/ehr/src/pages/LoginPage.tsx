@@ -6,7 +6,7 @@ import { version as ehrVersion } from '../../package.json';
 
 // Seeded demo account, prefilled in every build so the team only needs the password.
 // The password stays dev-only: deployed environments set their own SEEDED_PASSWORD.
-const DEMO_EMAIL = 'admin@se-tools.net';
+const DEMO_EMAIL = 'admin@example.com';
 
 export function LoginPage() {
   const { login, user } = useAuth();
