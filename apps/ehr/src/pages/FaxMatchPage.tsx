@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type FaxInbound } from '@careconnect/api-client';
-import { Alert, Breadcrumb, Button, PageContainer } from '@careconnect/design-system';
+import { Alert, Breadcrumb, Button } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { PatientPickerDialog } from '../components/Dialogs';
 import { LoadState, Section, StatusBadge, errorMessage, formatDateTime, useLoad } from '../components/backoffice';
 import { normalizeFax } from './FaxPage';

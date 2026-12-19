@@ -8,11 +8,11 @@ import {
   DateRangePicker,
   Input,
   Modal,
-  PageContainer,
   Pagination,
   Select,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
 import { useHasRole } from '../../components/RequireRole';
 import {
   CheckIcon,
@@ -150,7 +150,7 @@ export function ClaimsPage() {
     {
       id: 'claim',
       header: 'Claim',
-      accessor: (c) => <span className="bo-nowrap bo-tabular">{c.claimNumber ?? 'Unnumbered'}</span>,
+      accessor: (c) => <span className="bo-nowrap bo-mono">{c.claimNumber ?? 'Unnumbered'}</span>,
     },
     {
       id: 'patient',
@@ -191,6 +191,7 @@ export function ClaimsPage() {
     {
       id: 'age',
       header: 'Age',
+      numeric: true,
       accessor: (c) => (
         <span className="bo-num">{c.ageDays === null || c.ageDays === undefined ? '—' : `${c.ageDays} d`}</span>
       ),
@@ -198,11 +199,13 @@ export function ClaimsPage() {
     {
       id: 'amount',
       header: 'Charges',
+      numeric: true,
       accessor: (c) => <span className="bo-num">{formatCurrency(c.totalAmount)}</span>,
     },
     {
       id: 'balance',
       header: 'Balance',
+      numeric: true,
       accessor: (c) =>
         c.status === 'draft' || c.status === 'ready' ? (
           <span className="bo-muted">Not billed</span>

@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Input,
-  PageContainer,
   Switch,
   Table,
   TableBody,
@@ -15,6 +14,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
 import { useHasRole } from '../../components/RequireRole';
 import { LoadState, Section, errorMessage, formatCurrency, useLoad } from '../../components/backoffice';
 import { BILLING_WRITE_ROLES } from './permissions';
@@ -151,7 +151,7 @@ export function MasterDataPage() {
               {rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell>{r.name}</TableCell>
-                  <TableCell className="bo-tabular">{r.npi ?? <span className="bo-muted">—</span>}</TableCell>
+                  <TableCell className="bo-mono">{r.npi ?? <span className="bo-muted">—</span>}</TableCell>
                   <TableCell>
                     {(r as unknown as Record<string, string | undefined>)[meta.extra] ?? (
                       <span className="bo-muted">—</span>
@@ -257,7 +257,7 @@ export function ChargeMastersPage() {
             <TableBody>
               {items.map((i) => (
                 <TableRow key={i.id}>
-                  <TableCell className="bo-tabular">{i.cptCode}</TableCell>
+                  <TableCell className="bo-mono">{i.cptCode}</TableCell>
                   <TableCell>{i.description}</TableCell>
                   <TableCell className="bo-num">{formatCurrency(i.defaultAmount)}</TableCell>
                 </TableRow>

@@ -4,6 +4,7 @@ import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
 import { editableEncounter } from './encounters.js';
+import { REFERENCE_LABS } from '../db/demo-directory.js';
 
 export const clinicalExtendedRouter = Router();
 clinicalExtendedRouter.use(authRequired);
@@ -117,7 +118,7 @@ function orderRoutes(table: string, nameField: string): Router {
         id,
         encId,
         body.testName,
-        body.labName ?? 'Quest',
+        body.labName ?? REFERENCE_LABS[0],
       );
     } else if (table === 'radiology_orders') {
       execute(

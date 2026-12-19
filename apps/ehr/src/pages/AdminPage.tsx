@@ -7,7 +7,6 @@ import {
   Checkbox,
   Input,
   Modal,
-  PageContainer,
   RadioGroup,
   Sidebar,
   Table,
@@ -18,6 +17,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { AddEmployeeDialog } from '../components/Dialogs';
 import { useHasRole } from '../components/RequireRole';
 import { LoadState, Section, errorMessage, sentenceCase, useLoad } from '../components/backoffice';
@@ -240,7 +240,7 @@ function InsuranceSection() {
             {rows.map((p) => (
               <TableRow key={p.id}>
                 <TableCell>{p.name}</TableCell>
-                <TableCell className="bo-tabular">{p.payer_id}</TableCell>
+                <TableCell className="bo-mono">{p.payer_id}</TableCell>
               </TableRow>
             ))}
           </TableBody>

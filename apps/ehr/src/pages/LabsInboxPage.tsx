@@ -3,7 +3,6 @@ import { api, type UnsolicitedLab } from '@careconnect/api-client';
 import {
   Alert,
   Button,
-  PageContainer,
   Table,
   TableBody,
   TableCell,
@@ -12,6 +11,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import {
   LoadState,
   ResultFlag,

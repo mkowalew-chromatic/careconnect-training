@@ -2,10 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { expect } from 'storybook/test';
 import { AppointmentSummaryCard, type AppointmentSummary } from '../components/AppointmentSummaryCard';
-import { Avatar } from '@careconnect/design-system';
-import { Button } from '@careconnect/design-system';
-import { Card } from '@careconnect/design-system';
-import { CareConnectLogo } from '@careconnect/design-system';
+import { Button, Card } from '@careconnect/design-system';
+import { PortalIcon } from '../components/PortalIcon';
+import { PortalShell } from '../layout/PortalShell';
 import './VisitPlanning.stories.css';
 
 const appointment: AppointmentSummary = {
@@ -21,40 +20,13 @@ const appointment: AppointmentSummary = {
 
 type Screen = 'home' | 'details' | 'empty';
 
-const portalNav = ['Home', 'Visits', 'Medications', 'Results', 'Messages', 'Bills'];
-
-// The patient portal's header and footer (apps/portal/src/layout/PortalLayout.tsx),
-// signed in as the seeded patient, so the prototype reads as the real product.
+// The patient portal's real shell (apps/portal/src/layout/PortalShell.tsx), signed in as the
+// seeded patient, so the prototype reads as the real product.
 function PortalChrome({ children }: { children: ReactNode }) {
   return (
-    <div className="cc-visit-planning">
-      <header className="cc-visit-planning__header">
-        <CareConnectLogo />
-        <span className="cc-visit-planning__domain">example.com</span>
-        <nav className="cc-visit-planning__nav" aria-label="Patient portal">
-          {portalNav.map((label) => (
-            <span
-              key={label}
-              className="cc-visit-planning__nav-link"
-              aria-current={label === 'Visits' ? 'page' : undefined}
-            >
-              {label}
-            </span>
-          ))}
-        </nav>
-        <div className="cc-visit-planning__user">
-          <Avatar name="Alice Smith" size="sm" />
-          <span className="cc-visit-planning__name">Alice Smith</span>
-          <Button size="sm" variant="ghost">
-            Sign out
-          </Button>
-        </div>
-      </header>
-      {children}
-      <footer className="cc-visit-planning__footer">
-        <p>© 2026 CareConnect · example.com · Demo Environment</p>
-      </footer>
-    </div>
+    <PortalShell user={{ firstName: 'Alice', lastName: 'Smith' }} activeItem="visits" showDemoChrome year={2026}>
+      <div className="cc-visit-planning">{children}</div>
+    </PortalShell>
   );
 }
 
@@ -70,11 +42,15 @@ function VisitPlanningPrototype({ initialScreen = 'home' }: { initialScreen?: Sc
 
   return (
     <PortalChrome>
-      <main className="cc-visit-planning__main">
+      <div className="cc-visit-planning__main">
         {screen === 'details' ? (
           <>
-            <Button variant="ghost" onClick={() => setScreen('home')}>
-              ← Back to My care
+            <Button
+              variant="ghost"
+              icon={<PortalIcon name="chevronLeft" size={18} className="cc-visit-planning__back" />}
+              onClick={() => setScreen('home')}
+            >
+              Back to My care
             </Button>
             <h1 ref={heading} tabIndex={-1}>
               Visit details
@@ -122,7 +98,7 @@ function VisitPlanningPrototype({ initialScreen = 'home' }: { initialScreen?: Sc
             </section>
           </>
         )}
-      </main>
+      </div>
     </PortalChrome>
   );
 }
@@ -153,7 +129,7 @@ export const SummaryToDetailsAndBack: Story = {
       await expect(canvas.getByRole('heading', { name: 'Before your visit' })).toBeVisible();
     });
     await step('Return to the same upcoming appointment', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: '← Back to My care' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Back to My care' }));
       await expect(canvas.getByRole('heading', { level: 1, name: 'My care' })).toHaveFocus();
       await expect(canvas.getByRole('heading', { name: appointment.reason })).toBeVisible();
       await expect(canvas.getByRole('button', { name: 'View visit' })).toBeVisible();

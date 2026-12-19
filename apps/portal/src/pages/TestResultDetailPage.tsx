@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
+import { shortDate } from '../lib/format';
 
 export function TestResultDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -50,7 +51,7 @@ export function TestResultDetailPage() {
     <PortalPage
       breadcrumbs={[{ label: 'Test results', href: '/results' }, { label: detail.testName }]}
       title={detail.testName}
-      subtitle={`Ordered ${new Date(detail.orderedAt).toLocaleDateString()} · ${detail.providerName}`}
+      subtitle={`Ordered ${shortDate(detail.orderedAt)} · ${detail.providerName}`}
     >
       {hasAbnormal && (
         <Alert variant="warning">

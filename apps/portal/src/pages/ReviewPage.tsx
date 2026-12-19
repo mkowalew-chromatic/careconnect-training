@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '@careconnect/api-client';
-import { Alert, Button, Card, CardContent } from '@careconnect/design-system';
+import { BookingReview } from '../components/BookingReview';
 import { PortalPage } from '../components/PortalPage';
 import { StepIndicator } from '../components/StepIndicator';
 import { errorMessage } from '../lib/errors';
+import type { LinkRenderer } from '../lib/links';
 
-const when = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
+const routerLink: LinkRenderer = ({ href, className, children }) => (
+  <Link to={href} className={className}>
+    {children}
+  </Link>
+);
 
 export function ReviewPage() {
   const navigate = useNavigate();
@@ -72,61 +71,27 @@ export function ReviewPage() {
     }
   };
 
-  const place = isVirtual ? 'Video visit' : get('location') || 'Main Clinic';
-  const rows: { term: string; value: string; to: string }[] = [
-    { term: 'Visit', value: `${isVirtual ? 'Virtual' : 'In person'} · ${place}`, to: `/book?${searchParams}` },
-    { term: 'Reason', value: reason || 'Not chosen', to: `/book?${searchParams}` },
-    { term: 'Time', value: slotValid ? when.format(slot!) : 'Not chosen', to: `/book/time?${searchParams}` },
-    {
-      term: 'Patient',
-      value: firstName || lastName ? `${firstName} ${lastName}`.trim() : 'Not entered',
-      to: `/book/info?${searchParams}`,
-    },
-  ];
-
   return (
     <PortalPage lead={<StepIndicator step={4} />} title="Review your visit" subtitle="Check the details, then confirm.">
-      {missing.length > 0 && (
-        <Alert variant="warning" title="Before you confirm, add:">
-          <ul className="portal-missing">
-            {missing.map((m) => (
-              <li key={m.label}>
-                <Link to={m.to}>{m.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </Alert>
-      )}
-      {error && (
-        <Alert variant="error" title="Booking not confirmed" onDismiss={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
-      <Card padding="lg">
-        <CardContent>
-          <dl className="portal-review">
-            {rows.map((r) => (
-              <div key={r.term} className="portal-review__row">
-                <dt>{r.term}</dt>
-                <dd>{r.value}</dd>
-                <dd className="portal-review__change">
-                  <Link to={r.to} aria-label={`Change ${r.term.toLowerCase()}`}>
-                    Change
-                  </Link>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
-      <div className="portal-actions">
-        <Button variant="ghost" onClick={() => navigate(`/book/info?${searchParams}`)}>
-          Back
-        </Button>
-        <Button variant="accent" loading={loading} disabled={missing.length > 0} onClick={confirm}>
-          Confirm visit
-        </Button>
-      </div>
+      <BookingReview
+        serviceMode={isVirtual ? 'virtual' : 'in-person'}
+        place={isVirtual ? 'Video visit' : get('location') || 'Main Clinic'}
+        reason={reason}
+        slotTime={slotValid ? slotTime : null}
+        patientName={`${firstName} ${lastName}`.trim()}
+        changeLinks={{
+          visit: `/book?${searchParams}`,
+          time: `/book/time?${searchParams}`,
+          patient: `/book/info?${searchParams}`,
+        }}
+        missing={missing}
+        error={error}
+        loading={loading}
+        onConfirm={confirm}
+        onBack={() => navigate(`/book/info?${searchParams}`)}
+        onDismissError={() => setError(null)}
+        renderLink={routerLink}
+      />
     </PortalPage>
   );
 }

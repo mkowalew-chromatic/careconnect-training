@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from './helpers.js';
+import { CLINIC_ADDRESS, PAYERS } from './demo-directory.js';
 
 function columnExists(table: string, column: string) {
   return queryAll(`PRAGMA table_info(${table})`).some((c) => c.name === column);
@@ -142,6 +143,13 @@ function dbExec(sql: string) {
   }
 }
 
+/** Fictional clinicians; the portal and Expo app match stand-in photos to these exact names. */
+export const RENDERING_PROVIDERS = [
+  { name: 'Dr. Maya Chen', npi: '1111111111', specialty: 'Family Medicine' },
+  { name: 'Dr. Samuel Okafor', npi: '2222222222', specialty: 'Cardiology' },
+  { name: 'Dr. Priya Raman', npi: '4444444444', specialty: 'Endocrinology' },
+];
+
 export function seedParityDefaults() {
   if (queryAll('SELECT id FROM billing_providers').length === 0) {
     execute(
@@ -153,20 +161,15 @@ export function seedParityDefaults() {
     );
   }
   if (queryAll('SELECT id FROM rendering_providers').length === 0) {
-    execute(
-      'INSERT INTO rendering_providers (id, name, npi, specialty) VALUES (?, ?, ?, ?)',
-      uuid(),
-      'Dr. Sarah Chen',
-      '1111111111',
-      'Family Medicine',
-    );
-    execute(
-      'INSERT INTO rendering_providers (id, name, npi, specialty) VALUES (?, ?, ?, ?)',
-      uuid(),
-      'Dr. Michael Torres',
-      '2222222222',
-      'Internal Medicine',
-    );
+    for (const p of RENDERING_PROVIDERS) {
+      execute(
+        'INSERT INTO rendering_providers (id, name, npi, specialty) VALUES (?, ?, ?, ?)',
+        uuid(),
+        p.name,
+        p.npi,
+        p.specialty,
+      );
+    }
   }
   if (queryAll('SELECT id FROM service_facilities').length === 0) {
     execute(
@@ -174,7 +177,7 @@ export function seedParityDefaults() {
       uuid(),
       'Main Clinic',
       '3333333333',
-      '100 Health Way',
+      CLINIC_ADDRESS,
     );
   }
   if (queryAll('SELECT id FROM billing_tags').length === 0) {
@@ -227,7 +230,7 @@ export function seedParityDefaults() {
         'INSERT INTO patient_coverages (id, patient_id, payer_name, member_id, rank) VALUES (?, ?, ?, ?, ?)',
         uuid(),
         String(p.id),
-        'Blue Cross Blue Shield',
+        PAYERS.lakeshore,
         'MEM-' + String(p.id).slice(0, 6),
         1,
       );

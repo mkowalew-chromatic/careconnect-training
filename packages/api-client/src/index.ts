@@ -342,11 +342,15 @@ export const api = {
 
   portal: {
     getMedications: () => request<PortalMedication[]>('/portal/medications'),
-    getLabResults: () => request<PortalLabResult[]>('/portal/lab-results'),
+    /** Returned results, newest first; with `includePending`, tests still waiting on the lab too. */
+    getLabResults: (options?: { includePending?: boolean }) =>
+      request<PortalLabResult[]>(`/portal/lab-results${options?.includePending ? '?include=pending' : ''}`),
     getLabResult: (orderId: string) => request<PortalLabResultDetail>(`/portal/lab-results/${orderId}`),
     getMessagesUnreadCount: () => request<{ count: number }>('/portal/messages/unread-count'),
     getMessages: () => request<MessageThread[]>('/portal/messages'),
-    getMessageThread: (threadId: string) => request<MessageThreadDetail>(`/portal/messages/${threadId}`),
+    /** Opens a conversation and marks it read; `peek` reads it without marking it read. */
+    getMessageThread: (threadId: string, options?: { peek?: boolean }) =>
+      request<MessageThreadDetail>(`/portal/messages/${threadId}${options?.peek ? '?peek=1' : ''}`),
     createMessage: (data: { subject: string; body: string; providerId?: string }) =>
       request<{ threadId: string }>('/portal/messages', { method: 'POST', body: JSON.stringify(data) }),
     replyToThread: (threadId: string, body: string) =>
@@ -986,6 +990,10 @@ export interface PortalMedication {
   status: string;
   orderedAt: string;
   source: 'erx' | 'encounter';
+  /** Date the current supply runs out (YYYY-MM-DD); absent when unknown or not a recurring prescription. */
+  runsOutAt?: string;
+  /** The clinician who wrote the prescription ("Dr. Maya Chen"), when known. */
+  prescriber?: string;
 }
 
 export interface PortalLabResult {
@@ -993,12 +1001,16 @@ export interface PortalLabResult {
   testName: string;
   orderStatus: string;
   orderedAt: string;
-  resultId: string;
+  /** Absent while the test is ordered but not back yet (only listed with `includePending`). */
+  resultId?: string;
   resultValue?: string;
   resultUnit?: string;
   abnormal: boolean;
   resultedAt?: string;
   providerName: string;
+  /** Lower and upper limits of the reference range, in the result's unit, when the lab sent them. */
+  referenceLow?: number;
+  referenceHigh?: number;
 }
 
 export interface PortalLabResultDetail {
@@ -1014,6 +1026,8 @@ export interface PortalLabResultDetail {
     abnormal: boolean;
     resultedAt?: string;
     referenceRange?: string;
+    referenceLow?: number;
+    referenceHigh?: number;
   }>;
 }
 

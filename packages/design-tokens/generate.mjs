@@ -2,9 +2,12 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import tokens from './tokens.json' with { type: 'json' };
 
 const vars = Object.entries(tokens);
-const native = { colors: {}, fontSize: {}, space: {}, radius: {} };
+const native = { colors: {}, fontSize: {}, space: {}, radius: {}, easing: {} };
+const camel = (key) => key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 for (const [key, value] of vars) {
-  if (value.startsWith('#')) native.colors[key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = value;
+  const bezier = /^cubic-bezier\(([^)]+)\)$/.exec(value);
+  if (bezier) native.easing[camel(key)] = bezier[1].split(',').map(Number);
+  else if (value.startsWith('#')) native.colors[camel(key)] = value;
   else if (/^(text|space|radius)-/.test(key)) {
     const [group, name] = key.split('-');
     const match = /^([\d.]+)(rem|px)$/.exec(value);

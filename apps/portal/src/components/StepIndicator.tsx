@@ -1,23 +1,46 @@
-const STEPS = ['Visit', 'Time', 'Your details', 'Review'] as const;
+import clsx from 'clsx';
+import { PortalIcon } from './PortalIcon';
+import '../styles/shared.css';
+import './StepIndicator.css';
 
-/** Booking progress, shown on every booking step. The bars are decorative; the text carries the step. */
+export const BOOKING_STEPS = ['Visit', 'Time', 'Your details', 'Review'] as const;
+
+/**
+ * Booking progress as a slim rounded track: numbered circles joined by a line that fills as the
+ * patient moves on. Done steps are mint with a check, the current step is evergreen, steps still
+ * ahead are neutral.
+ */
 export function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 }) {
   return (
-    <div className="portal-steps">
-      <p className="portal-steps__label">
-        Step {step} of {STEPS.length} · {STEPS[step - 1]}
+    <nav
+      className="portal-route"
+      aria-label="Booking progress"
+      style={{ ['--progress' as string]: (step - 1) / (BOOKING_STEPS.length - 1) }}
+    >
+      <p className="portal-sr-only">
+        Step {step} of {BOOKING_STEPS.length}: {BOOKING_STEPS[step - 1]}
       </p>
-      <div className="portal-step-indicator" aria-hidden="true">
-        {STEPS.map((name, i) => {
+      <ol className="portal-route__list">
+        {BOOKING_STEPS.map((name, i) => {
           const s = i + 1;
+          const state = s < step ? 'done' : s === step ? 'current' : 'ahead';
           return (
-            <div
+            <li
               key={name}
-              className={`portal-step ${s < step ? 'portal-step--completed' : s === step ? 'portal-step--active' : ''}`}
-            />
+              className={clsx('portal-route__stop', `portal-route__stop--${state}`)}
+              aria-current={state === 'current' ? 'step' : undefined}
+            >
+              <span className="portal-route__plate" aria-hidden>
+                {state === 'done' ? <PortalIcon name="check" className="portal-route__check" /> : s}
+              </span>
+              <span className="portal-route__name">
+                {name}
+                {state === 'done' && <span className="portal-sr-only"> (done)</span>}
+              </span>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ol>
+    </nav>
   );
 }

@@ -1,34 +1,19 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type Appointment } from '@careconnect/api-client';
-import {
-  Badge,
-  Button,
-  type DataGridColumn,
-  EmptyState,
-  PageContainer,
-  PageLoading,
-  appointmentStatusBadge,
-  useToast,
-} from '@careconnect/design-system';
-import { TrackingBoardView } from '../components/clinical';
+import { Button, EmptyState, PageLoading, useToast } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
+import { TrackingBoardView, TrackingBoardZones, boardOrder, trackingBoardColumns } from '../components/clinical';
 import { AddPatientDialog, useFilterOptions } from '../components/Dialogs';
 import {
-  dobWithAge,
   formatClock,
   formatDay,
-  formatDuration,
   fullName,
   localDateKey,
-  locationLabel,
-  minutesSince,
-  modeLabel,
   parseTime,
-  providerLabel,
-  statusLabel,
   appointmentMatchesSearch,
 } from '../components/frontdesk/format';
-import { WaitTime, useNow } from '../components/frontdesk/WaitTime';
+import { useNow } from '../components/frontdesk/WaitTime';
 import { LoadError, errorText } from '../components/frontdesk/LoadError';
 import { UndoBar, type UndoNotice } from '../components/frontdesk/UndoBar';
 import '../components/frontdesk/frontdesk.css';
@@ -40,20 +25,6 @@ const STATUS_TABS = [
   { id: 'completed', label: 'Completed' },
   { id: 'cancelled', label: 'Cancelled' },
 ] as const;
-
-const STATUS_ORDER: Record<string, number> = { 'in-office': 0, prebooked: 1, completed: 2, cancelled: 3 };
-
-/** Checked-in patients first, longest wait first; then the rest of the day by scheduled time. */
-function boardOrder(a: Appointment, b: Appointment) {
-  const byStatus = (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9);
-  if (byStatus) return byStatus;
-  if (a.status === 'in-office') {
-    const at = parseTime(a.checkInTime ?? a.scheduledTime)?.getTime() ?? 0;
-    const bt = parseTime(b.checkInTime ?? b.scheduledTime)?.getTime() ?? 0;
-    return at - bt;
-  }
-  return (parseTime(a.scheduledTime)?.getTime() ?? 0) - (parseTime(b.scheduledTime)?.getTime() ?? 0);
-}
 
 const dayOf = (appt: Appointment) => {
   const date = parseTime(appt.scheduledTime);
@@ -148,7 +119,8 @@ export function TrackingBoardPage() {
     const todays = appointments.filter((a) => dayOf(a) === today);
     const waiting = todays.filter((a) => a.status === 'in-office').sort(boardOrder);
     const prebooked = todays.filter((a) => a.status === 'prebooked');
-    return { waiting, prebookedCount: prebooked.length };
+    const completed = todays.filter((a) => a.status === 'completed');
+    return { waiting, prebookedCount: prebooked.length, completedCount: completed.length };
   }, [appointments, today]);
 
   // The same patient the summary names: longest wait among everyone checked in today.
@@ -176,136 +148,30 @@ export function TrackingBoardPage() {
     }
   };
 
-  const showDay = !date;
-  const columns: DataGridColumn<Appointment>[] = [
-    {
-      id: 'patient',
-      header: 'Patient',
-      accessor: (a) => (
-        <span className="cc-board__patient">
-          <span className="cc-board__patient-name">
-            {fullName(a.patient) || 'Unknown patient'}
-            {a.id === nextId && <span className="cc-board__next">Next</span>}
-          </span>
-          <span className="cc-board__patient-meta">
-            {a.patient?.mrn ? `${a.patient.mrn} · ` : ''}
-            {a.patient?.dateOfBirth ? `DOB ${dobWithAge(a.patient.dateOfBirth)}` : ''}
-          </span>
-        </span>
-      ),
-      sortValue: (a) => `${a.patient?.lastName ?? ''} ${a.patient?.firstName ?? ''}`.toLowerCase(),
-    },
-    {
-      id: 'scheduled',
-      header: 'Scheduled',
-      accessor: (a) => (
-        <span className="cc-board__two-line">
-          <span className="cc-board__num">{formatClock(a.scheduledTime)}</span>
-          {showDay && <span className="cc-board__sub">{formatDay(a.scheduledTime, { year: 'numeric' })}</span>}
-        </span>
-      ),
-      sortValue: (a) => parseTime(a.scheduledTime)?.toISOString() ?? '',
-    },
-    {
-      id: 'arrived',
-      header: 'Arrived · wait',
-      accessor: (a) =>
-        a.checkInTime && a.status !== 'prebooked' ? (
-          <span className="cc-board__two-line">
-            <span className="cc-board__num">{formatClock(a.checkInTime)}</span>
-            {a.status === 'in-office' && <WaitTime since={a.checkInTime} now={now} />}
-          </span>
-        ) : (
-          <span className="cc-board__sub">Not arrived</span>
-        ),
-      sortValue: (a) => (a.status === 'in-office' ? -(minutesSince(a.checkInTime, now) ?? 0) : 1),
-    },
-    {
-      id: 'visit',
-      header: 'Visit',
-      accessor: (a) => (
-        <span className="cc-board__two-line">
-          <span>{a.reasonForVisit}</span>
-          <span className="cc-board__sub">
-            {a.visitType ? `${a.visitType} · ` : ''}
-            {modeLabel(a.serviceMode)}
-          </span>
-        </span>
-      ),
-    },
-    {
-      id: 'provider',
-      header: 'Provider · location',
-      accessor: (a) => (
-        <span className="cc-board__two-line">
-          <span>{providerLabel(a.provider)}</span>
-          <span className="cc-board__sub">{locationLabel(a)}</span>
-        </span>
-      ),
-      sortValue: (a) => a.provider,
-    },
-    {
-      id: 'status',
-      header: 'Status',
-      accessor: (a) => (
-        <Badge variant={appointmentStatusBadge(a.status)} dot>
-          {statusLabel(a.status)}
-        </Badge>
-      ),
-      sortValue: (a) => STATUS_ORDER[a.status] ?? 9,
-    },
-    {
-      id: 'action',
-      header: 'Action',
-      hideHeader: true,
-      accessor: (a) => {
-        if (a.status === 'prebooked')
-          return (
-            <Button size="sm" variant="secondary" loading={checkingIn.includes(a.id)} onClick={() => checkIn(a)}>
-              Check in
-            </Button>
-          );
-        if (a.status === 'in-office')
-          return a.serviceMode === 'virtual' ? (
-            <Button size="sm" variant="secondary" onClick={() => navigate(`/telemed/${a.id}/waiting`)}>
-              Join video visit
-            </Button>
-          ) : (
-            <Button size="sm" variant="secondary" onClick={() => navigate(`/encounter/${a.id}`)}>
-              Start encounter
-            </Button>
-          );
-        return null;
-      },
-    },
-  ];
+  const columns = trackingBoardColumns({
+    now,
+    nextId,
+    showDay: !date,
+    checkingIn,
+    onCheckIn: (a) => void checkIn(a),
+    onStartEncounter: (a) => navigate(`/encounter/${a.id}`),
+    onJoinVideo: (a) => navigate(`/telemed/${a.id}/waiting`),
+  });
 
   const longest = todaySummary.waiting[0];
-  const longestMinutes = longest ? minutesSince(longest.checkInTime ?? longest.scheduledTime, now) : null;
   const summary = (
     <div className="cc-board__summary" aria-live="polite">
-      <p className="cc-board__summary-line">
-        <span className="cc-board__summary-label">Today</span>
-        {todaySummary.waiting.length === 0 ? (
-          <span>No one is waiting.</span>
-        ) : (
-          <span>
-            <strong>{todaySummary.waiting.length}</strong> waiting · next{' '}
-            <Link to={`/visit/${longest.id}`}>{fullName(longest.patient)}</Link>, waiting{' '}
-            {formatDuration(longestMinutes ?? 0)}
-          </span>
-        )}
-        <span aria-hidden="true">·</span>
-        <span>
-          {todaySummary.prebookedCount === 0 ? (
-            'No prebooked visits left today.'
-          ) : (
-            <>
-              <strong>{todaySummary.prebookedCount}</strong> prebooked still to arrive
-            </>
-          )}
-        </span>
-      </p>
+      <TrackingBoardZones
+        waiting={todaySummary.waiting}
+        prebookedCount={todaySummary.prebookedCount}
+        completedCount={todaySummary.completedCount}
+        now={now}
+      />
+      {longest && (
+        <p className="cc-visually-hidden">
+          Next: <Link to={`/visit/${longest.id}`}>{fullName(longest.patient)}</Link>
+        </p>
+      )}
       {loadError && refreshedAt && (
         <p className="cc-board__stale" role="status">
           Couldn’t refresh. Showing the board as of {formatClock(new Date(refreshedAt).toISOString())}.{' '}
@@ -361,6 +227,16 @@ export function TrackingBoardPage() {
   return (
     <PageContainer
       title="Tracking board"
+      subtitle={[
+        location !== 'all'
+          ? (locations.find((l) => l.value === location)?.label ?? '')
+          : date
+            ? formatDay(`${date}T12:00:00`, { weekday: 'long', month: 'long', year: 'numeric' })
+            : 'All dates',
+        `${todaySummary.waiting.length} in office, ${todaySummary.prebookedCount} still to arrive`,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       actions={
         <div className="cc-frontdesk__header-actions">
           <Button variant="secondary" onClick={() => setShowAddPatient(true)}>

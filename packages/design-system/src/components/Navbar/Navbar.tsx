@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import type { CareArea } from '../AreaSign';
 import './Navbar.css';
 
 export interface NavItem {
@@ -7,6 +8,8 @@ export interface NavItem {
   label: string;
   /** Destination URL. Items with an `href` render as real links (open in new tab, copy link). */
   href?: string;
+  /** Area of care the item belongs to: shows that area's colour key beside the label. */
+  area?: CareArea;
 }
 
 export interface NavbarLinkProps {
@@ -82,6 +85,12 @@ export function Navbar({
 
   const renderItem = (item: NavItem) => {
     const active = activeItem === item.id;
+    const label = (
+      <>
+        {item.area && <span className={clsx('cc-navbar__key', `cc-navbar__key--${item.area}`)} aria-hidden />}
+        {item.label}
+      </>
+    );
     const className = clsx('cc-navbar__link', active && 'cc-navbar__link--active');
     if (item.href) {
       const linkProps: NavbarLinkProps = {
@@ -95,7 +104,7 @@ export function Navbar({
             onNavigate(item.id);
           }
         },
-        children: item.label,
+        children: label,
       };
       return (
         <li key={item.id}>
@@ -108,7 +117,7 @@ export function Navbar({
               aria-current={linkProps['aria-current']}
               onClick={linkProps.onClick}
             >
-              {item.label}
+              {label}
             </a>
           )}
         </li>
@@ -125,7 +134,7 @@ export function Navbar({
             onNavigate?.(item.id);
           }}
         >
-          {item.label}
+          {label}
         </button>
       </li>
     );
@@ -169,19 +178,14 @@ export function Navbar({
   );
 }
 
-export function CareConnectLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
+/**
+ * The CareConnect mark: an evergreen rounded tile holding a mint circle, beside the wordmark in
+ * sentence case. Drawn in CSS so it follows the theme.
+ */
+export function CareConnectLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <div className={clsx('cc-logo', `cc-logo--${size}`)}>
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="currentColor" />
-        <path
-          d="M16 8C12.5 8 10 10.5 10 14v2c0 3.5 2.5 6 6 6s6-2.5 6-6v-2c0-3.5-2.5-6-6-6z"
-          fill="white"
-          opacity="0.9"
-        />
-        <path d="M16 22v4M13 24h6" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="16" cy="14" r="2" fill="white" />
-      </svg>
+      <span className="cc-logo__mark" aria-hidden />
       <span className="cc-logo__text">CareConnect</span>
     </div>
   );

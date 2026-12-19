@@ -5,6 +5,8 @@ import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
 import { requirePatientContext, assertPatientResourceAccess } from '../services/patient-access.js';
 import { computePatientBalance } from '../services/billing-balance.js';
+import { runsOutOn } from '../services/medication-supply.js';
+import type { PortalMedication } from '@careconnect/types';
 
 export const portalRouter = Router();
 
@@ -12,6 +14,17 @@ function mapProviderName(providerId: string | null | undefined): string {
   if (!providerId) return 'Care Team';
   const p = queryOne('SELECT first_name, last_name FROM users WHERE id = ?', String(providerId));
   return p ? `Dr. ${p.first_name} ${p.last_name}` : 'Care Team';
+}
+
+/** "70–130 mg/dL", "Under 130 mg/dL", "Over 40 mg/dL", or undefined when the lab sent no limits. */
+function referenceRangeText(low: unknown, high: unknown, unit: unknown): string | undefined {
+  const u = unit ? ` ${String(unit)}` : '';
+  const lo = low === null || low === undefined ? undefined : Number(low);
+  const hi = high === null || high === undefined ? undefined : Number(high);
+  if (lo !== undefined && hi !== undefined) return `${lo}–${hi}${u}`;
+  if (hi !== undefined) return `Under ${hi}${u}`;
+  if (lo !== undefined) return `Over ${lo}${u}`;
+  return undefined;
 }
 
 function defaultProviderId(patientId: string): string | null {
@@ -26,25 +39,25 @@ portalRouter.get('/medications', authRequired, (req, res) => {
   const ctx = requirePatientContext(req, res);
   if (!ctx) return;
 
-  const meds: Array<{
-    id: string;
-    medication: string;
-    dosage: string;
-    pharmacy?: string;
-    status: string;
-    orderedAt: string;
-    source: 'erx' | 'encounter';
-  }> = [];
+  const meds: PortalMedication[] = [];
 
+  // Newest order first, one row per drug: a renewal replaces the order it renews, and its
+  // supply decides when the patient runs out.
   const erxRows = queryAll(
-    `SELECT e.id, e.medication, e.dosage, e.pharmacy, e.status, e.ordered_at
+    `SELECT e.id, e.medication, e.dosage, e.pharmacy, e.status, e.ordered_at, e.days_supply, a.provider_id
      FROM erx_orders e
      JOIN encounters enc ON enc.id = e.encounter_id
+     LEFT JOIN appointments a ON a.id = enc.appointment_id
      WHERE enc.patient_id = ?
-     ORDER BY e.ordered_at DESC`,
+     ORDER BY e.ordered_at DESC, e.rowid DESC`,
     ctx.patientId,
   );
+  const seen = new Set<string>();
   for (const row of erxRows) {
+    const key = String(row.medication).trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const runsOutAt = runsOutOn(row.ordered_at, row.days_supply);
     meds.push({
       id: String(row.id),
       medication: String(row.medication),
@@ -53,22 +66,26 @@ portalRouter.get('/medications', authRequired, (req, res) => {
       status: String(row.status),
       orderedAt: String(row.ordered_at),
       source: 'erx',
+      ...(runsOutAt ? { runsOutAt } : {}),
+      ...(row.provider_id ? { prescriber: mapProviderName(String(row.provider_id)) } : {}),
     });
   }
 
   const encRows = queryAll(
-    'SELECT id, medications_json, signed_at FROM encounters WHERE patient_id = ? AND medications_json IS NOT NULL',
+    `SELECT enc.id, enc.medications_json, enc.signed_at, a.provider_id
+     FROM encounters enc LEFT JOIN appointments a ON a.id = enc.appointment_id
+     WHERE enc.patient_id = ? AND enc.medications_json IS NOT NULL`,
     ctx.patientId,
   );
-  const seen = new Set(meds.map((m) => `${m.medication}|${m.dosage}`.toLowerCase()));
+  // A medication the chart lists is the same one an eRx order sent: show it once, by name.
   for (const enc of encRows) {
     try {
       const list = JSON.parse(String(enc.medications_json)) as string[];
       for (const entry of list) {
-        const key = entry.toLowerCase();
+        const parts = entry.match(/^(.+?)\s+(\d+\S*.*)$/);
+        const key = (parts ? parts[1] : entry).trim().toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
-        const parts = entry.match(/^(.+?)\s+(\d+\S*.*)$/);
         meds.push({
           id: `enc-${enc.id}-${entry}`,
           medication: parts ? parts[1] : entry,
@@ -76,6 +93,7 @@ portalRouter.get('/medications', authRequired, (req, res) => {
           status: 'active',
           orderedAt: enc.signed_at ? String(enc.signed_at) : new Date().toISOString(),
           source: 'encounter',
+          ...(enc.provider_id ? { prescriber: mapProviderName(String(enc.provider_id)) } : {}),
         });
       }
     } catch {
@@ -90,31 +108,38 @@ portalRouter.get('/lab-results', authRequired, (req, res) => {
   const ctx = requirePatientContext(req, res);
   if (!ctx) return;
 
+  // By default only returned results; `?include=pending` adds tests still waiting on the lab
+  // (an order with no result row yet), newest order first after the results.
+  const includePending = req.query.include === 'pending';
   const rows = queryAll(
     `SELECT lo.id as order_id, lo.test_name, lo.status as order_status, lo.ordered_at,
             lr.id as result_id, lr.result_value, lr.result_unit, lr.abnormal, lr.resulted_at,
+            lr.reference_low, lr.reference_high,
             enc.id as encounter_id, a.provider_id
      FROM lab_orders lo
      JOIN encounters enc ON enc.id = lo.encounter_id
      LEFT JOIN lab_results lr ON lr.lab_order_id = lo.id
      LEFT JOIN appointments a ON a.id = enc.appointment_id
-     WHERE enc.patient_id = ? AND lr.id IS NOT NULL
-     ORDER BY lr.resulted_at DESC`,
+     WHERE enc.patient_id = ? ${includePending ? `AND (lr.id IS NOT NULL OR lo.status NOT IN ('cancelled', 'completed', 'resulted'))` : 'AND lr.id IS NOT NULL'}
+     ORDER BY lr.id IS NULL, lr.resulted_at DESC, lo.ordered_at DESC, lr.rowid`,
     ctx.patientId,
   );
 
+  const num = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v));
   res.json(
     rows.map((row) => ({
       orderId: String(row.order_id),
       testName: String(row.test_name),
       orderStatus: String(row.order_status),
       orderedAt: String(row.ordered_at),
-      resultId: String(row.result_id),
+      resultId: row.result_id ? String(row.result_id) : undefined,
       resultValue: row.result_value ? String(row.result_value) : undefined,
       resultUnit: row.result_unit ? String(row.result_unit) : undefined,
       abnormal: row.abnormal === 1,
       resultedAt: row.resulted_at ? String(row.resulted_at) : undefined,
       providerName: mapProviderName(row.provider_id ? String(row.provider_id) : null),
+      referenceLow: num(row.reference_low),
+      referenceHigh: num(row.reference_high),
     })),
   );
 });
@@ -150,7 +175,11 @@ portalRouter.get('/lab-results/:orderId', authRequired, (req, res) => {
       resultUnit: r.result_unit ? String(r.result_unit) : undefined,
       abnormal: r.abnormal === 1,
       resultedAt: r.resulted_at ? String(r.resulted_at) : undefined,
-      referenceRange: r.abnormal === 1 ? 'Outside normal range' : 'Within normal range',
+      referenceRange:
+        referenceRangeText(r.reference_low, r.reference_high, r.result_unit) ??
+        (r.abnormal === 1 ? 'Outside normal range' : 'Within normal range'),
+      ...(r.reference_low != null ? { referenceLow: Number(r.reference_low) } : {}),
+      ...(r.reference_high != null ? { referenceHigh: Number(r.reference_high) } : {}),
     })),
   });
 });
@@ -211,10 +240,13 @@ portalRouter.get('/messages/:threadId', authRequired, (req, res) => {
   }
   if (!assertPatientResourceAccess(res, ctx.patientId, String(thread.patient_id))) return;
 
-  execute(
-    `UPDATE messages SET read_at = datetime('now') WHERE thread_id = ? AND sender_role = 'provider' AND read_at IS NULL`,
-    String(thread.id),
-  );
+  // Opening a conversation reads it; `?peek=1` (a page quoting the latest note) leaves it unread.
+  if (req.query.peek !== '1') {
+    execute(
+      `UPDATE messages SET read_at = datetime('now') WHERE thread_id = ? AND sender_role = 'provider' AND read_at IS NULL`,
+      String(thread.id),
+    );
+  }
 
   const messages = queryAll('SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at ASC', String(thread.id));
 

@@ -28,8 +28,10 @@
 
 .bo-section__title {
   margin: 0;
-  font-size: var(--cc-text-lg);
-  font-weight: 600;
+  font-family: var(--cc-font-display);
+  font-size: var(--cc-text-xl);
+  font-weight: 650;
+  letter-spacing: -0.015em;
   color: var(--cc-text);
   text-wrap: balance;
 }
@@ -82,35 +84,47 @@
   display: inline-flex;
   align-items: center;
   gap: var(--cc-space-2);
-  min-height: 36px;
-  padding: 0 var(--cc-space-3);
-  border: 1px solid var(--cc-border);
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
   border-radius: var(--cc-radius-full);
   background: var(--cc-bg-elevated);
-  color: var(--cc-text);
+  color: var(--cc-text-secondary);
   font: inherit;
   font-size: var(--cc-text-sm);
+  font-weight: 500;
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--cc-border);
   transition:
-    background var(--cc-transition),
-    border-color var(--cc-transition);
+    background var(--cc-duration-base) var(--cc-ease-out),
+    color var(--cc-duration-base) var(--cc-ease-out),
+    transform var(--cc-duration-fast) var(--cc-ease-out);
 }
 
 .bo-view:hover {
-  border-color: var(--cc-border-strong);
+  color: var(--cc-text);
   background: var(--cc-bg-muted);
 }
 
+.bo-view:active {
+  transform: scale(0.97);
+}
+
+.bo-view:focus-visible {
+  outline: 2px solid var(--cc-primary-text);
+  outline-offset: 2px;
+}
+
 .bo-view[aria-pressed='true'] {
-  border-color: var(--cc-primary);
-  background: var(--cc-primary-subtle);
-  color: var(--cc-primary-text);
-  font-weight: 600;
+  background: var(--cc-text);
+  color: var(--cc-bg-elevated);
+  box-shadow: none;
 }
 
 .bo-view__count {
   font-variant-numeric: tabular-nums;
-  color: var(--cc-text-secondary);
+  font-weight: 600;
+  color: inherit;
 }
 
 .bo-view[aria-pressed='true'] .bo-view__count {
@@ -132,12 +146,13 @@
 }
 
 .bo-link:focus-visible {
-  outline: 2px solid var(--cc-primary);
+  outline: 2px solid var(--cc-primary-text);
   outline-offset: 2px;
 }
 
 .bo-num {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
   text-align: right;
   white-space: nowrap;
 }
@@ -160,7 +175,8 @@ th.bo-num {
 
 .bo-mono {
   font-family: var(--cc-font-mono);
-  font-size: var(--cc-text-sm);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
 }
 
 .bo-cell-stack {
@@ -195,10 +211,10 @@ th.bo-num {
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: var(--cc-space-3) var(--cc-space-6);
   margin: 0;
-  padding: var(--cc-space-4);
-  border: 1px solid var(--cc-border);
+  padding: var(--cc-space-4) var(--cc-space-5);
   border-radius: var(--cc-radius-lg);
   background: var(--cc-bg-elevated);
+  box-shadow: var(--cc-shadow-sm);
 }
 
 .bo-facts div {
@@ -206,7 +222,8 @@ th.bo-num {
 }
 
 .bo-facts dt {
-  font-size: var(--cc-text-xs);
+  font-size: var(--cc-text-sm);
+  font-weight: 500;
   color: var(--cc-text-secondary);
 }
 
@@ -246,10 +263,10 @@ th.bo-num {
 }
 
 .bo-panel {
-  padding: var(--cc-space-5);
-  border: 1px solid var(--cc-border);
+  padding: var(--cc-space-6);
   border-radius: var(--cc-radius-lg);
   background: var(--cc-bg-elevated);
+  box-shadow: var(--cc-shadow-sm);
 }
 
 .bo-panel > :first-child {
@@ -344,10 +361,13 @@ th.bo-num {
   grid-template-columns: auto 1fr;
   gap: var(--cc-space-3);
   align-items: start;
-  padding: var(--cc-space-3);
+  padding: var(--cc-space-3) var(--cc-space-4);
   border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius-md);
+  border-radius: var(--cc-radius-lg);
   cursor: pointer;
+  transition:
+    border-color var(--cc-duration-fast) var(--cc-ease-out),
+    background var(--cc-duration-fast) var(--cc-ease-out);
 }
 
 .bo-candidate:has(input:checked) {
@@ -370,8 +390,7 @@ th.bo-num {
   margin: 0;
   padding: var(--cc-space-4);
   overflow: auto;
-  border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius-md);
+  border-radius: var(--cc-radius-lg);
   background: var(--cc-bg-muted);
   font-family: var(--cc-font-mono);
   font-size: var(--cc-text-xs);
@@ -382,9 +401,8 @@ th.bo-num {
 
 .bo-note {
   padding: var(--cc-space-3) var(--cc-space-4);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius-md);
-  background: var(--cc-bg-elevated);
+  border-radius: var(--cc-radius-lg);
+  background: var(--cc-bg);
 }
 
 .bo-note p {
@@ -412,7 +430,7 @@ th.bo-num {
   height: 14px;
   margin-right: var(--cc-space-2);
   border: 1px solid var(--cc-border-strong);
-  border-radius: var(--cc-radius-full);
+  border-radius: var(--cc-radius-sm);
   vertical-align: -2px;
 }
 
@@ -447,8 +465,8 @@ th.bo-num {
   position: relative;
   margin: 0;
   overflow: hidden;
-  border-radius: var(--cc-radius-lg);
-  background: var(--cc-text);
+  border-radius: var(--cc-radius-xl);
+  background: var(--cc-sign);
   aspect-ratio: 16 / 9;
 }
 
@@ -463,12 +481,12 @@ th.bo-num {
   position: absolute;
   left: var(--cc-space-3);
   bottom: var(--cc-space-3);
-  padding: 2px var(--cc-space-2);
-  border-radius: var(--cc-radius-sm);
-  background: color-mix(in srgb, var(--cc-text) 80%, transparent);
-  color: var(--cc-text-inverse);
+  padding: 4px 12px;
+  border-radius: var(--cc-radius-full);
+  background: color-mix(in srgb, var(--cc-sign) 80%, transparent);
+  color: var(--cc-sign-text);
   font-size: var(--cc-text-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .bo-tile__off {
@@ -476,7 +494,7 @@ th.bo-num {
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--cc-text-inverse);
+  color: var(--cc-sign-muted);
   font-size: var(--cc-text-sm);
 }
 
@@ -486,9 +504,9 @@ th.bo-num {
   justify-content: center;
   gap: var(--cc-space-2);
   padding: var(--cc-space-3);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius-lg);
+  border-radius: var(--cc-radius-xl);
   background: var(--cc-bg-elevated);
+  box-shadow: var(--cc-shadow-sm);
 }
 
 /* Charts: secondary to the worklist above them. */
@@ -520,10 +538,9 @@ th.bo-num {
 }
 
 .bo-view--link[aria-current='page'] {
-  border-color: var(--cc-primary);
-  background: var(--cc-primary-subtle);
-  color: var(--cc-primary-text);
-  font-weight: 600;
+  background: var(--cc-text);
+  color: var(--cc-bg-elevated);
+  box-shadow: none;
 }
 
 .bo-error {

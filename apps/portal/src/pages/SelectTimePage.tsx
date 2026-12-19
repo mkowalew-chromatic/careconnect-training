@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type TimeSlot } from '@careconnect/api-client';
-import { Button, Card, CardContent, PageLoading } from '@careconnect/design-system';
+import { Button, PageLoading } from '@careconnect/design-system';
 import { LoadError } from '../components/LoadError';
 import { PortalPage } from '../components/PortalPage';
 import { StepIndicator } from '../components/StepIndicator';
 import { TimeSlotPicker } from '../components/TimeSlotPicker';
 import { errorMessage } from '../lib/errors';
+import { PortalIcon } from '../components/PortalIcon';
 
 const when = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
@@ -52,15 +53,14 @@ export function SelectTimePage() {
     <PortalPage lead={<StepIndicator step={2} />} title="Choose a time" subtitle="Pick any open time below.">
       {error && <LoadError what="available times" message={error} onRetry={load} />}
       {!slots && !error && <PageLoading label="Loading available times…" />}
-      {slots && (
-        <Card padding="lg">
-          <CardContent>
-            <TimeSlotPicker slots={slots} selectedId={selected?.id} onSelect={setSelected} />
-          </CardContent>
-        </Card>
-      )}
-      <p role="status" className="portal-muted">
-        {selected ? `Selected: ${when.format(new Date(selected.startTime))} with ${selected.provider}` : ''}
+      {slots && <TimeSlotPicker slots={slots} selectedId={selected?.id} onSelect={setSelected} />}
+      <p role="status" className={`portal-selection${selected ? ' portal-selection--set' : ''}`}>
+        {selected && (
+          <>
+            <PortalIcon name="check" />
+            {`Selected: ${when.format(new Date(selected.startTime))} with ${selected.provider}`}
+          </>
+        )}
       </p>
       <div className="portal-actions">
         <Button variant="ghost" onClick={() => navigate(`/book?${searchParams}`)}>

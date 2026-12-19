@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, type MessageThreadDetail } from '@careconnect/api-client';
-import { Button, Card, CardContent, PageLoading, Textarea, useToast } from '@careconnect/design-system';
+import { Button, PageLoading, Textarea, useToast } from '@careconnect/design-system';
 import { PortalPage } from '../components/PortalPage';
 import { LoadError } from '../components/LoadError';
+import { MessageThread } from '../components/MessageThread';
 import { errorMessage } from '../lib/errors';
 
 export function MessageThreadPage() {
@@ -56,31 +57,15 @@ export function MessageThreadPage() {
       title={thread?.subject ?? 'Message'}
       subtitle={thread ? `With ${thread.providerName}` : undefined}
     >
-      <div className="cc-stack">
-        {thread?.messages.map((m) => (
-          <Card
-            key={m.id}
-            padding="md"
-            className={`portal-message ${m.senderRole === 'patient' ? 'portal-message--mine' : ''}`}
-          >
-            <CardContent>
-              <p className="portal-message__meta">
-                {m.senderRole === 'patient' ? 'You' : thread.providerName} ·{' '}
-                {new Date(m.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
-              </p>
-              <p className="portal-message__body">{m.body}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {thread && <MessageThread providerName={thread.providerName} messages={thread.messages} />}
       <div className="portal-form portal-reply">
         <Textarea label="Reply" rows={4} value={reply} onChange={(e) => setReply(e.target.value)} fullWidth />
         <div className="portal-actions">
           <Button variant="ghost" onClick={() => navigate('/messages')}>
             Back to inbox
           </Button>
-          <Button variant="primary" disabled={sending || !reply.trim()} onClick={sendReply}>
-            {sending ? 'Sending…' : 'Send reply'}
+          <Button variant="primary" loading={sending} disabled={!reply.trim()} onClick={sendReply}>
+            Send reply
           </Button>
         </div>
       </div>

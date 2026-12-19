@@ -1,23 +1,19 @@
 import { Link, Navigate, Outlet, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  CareConnectLogo,
-  CommandPalette,
-  Navbar,
-  type CommandItem,
-  type NavItem,
-  type NavbarLinkProps,
-} from '@careconnect/design-system';
+import { CommandPalette, type CommandItem } from '@careconnect/design-system';
+import { api } from '@careconnect/api-client';
 import { useAuth } from '../context/AuthContext';
 import { useHasRole } from '../components/RequireRole';
 import { BILLING_VIEW_ROLES } from '../pages/billing/permissions';
 import { ADMIN_ROLES, CLINICAL_ROLES, homePathFor } from '../shell/roles';
 import { RouteErrorBoundary } from '../shell/RouteErrorBoundary';
 import { UserMenu } from '../shell/UserMenu';
+import { AppShell } from '../shell/AppShell';
+import type { AppSidebarItem, AppSidebarLinkProps } from '../shell/AppSidebar';
+import { localDateKey, parseTime } from '../components/frontdesk/format';
 import { rememberPatient, usePatientCommands } from '../shell/usePatientCommands';
 
-interface ShellNavItem extends NavItem {
-  href: string;
+interface ShellNavItem extends AppSidebarItem {
   /** Route prefixes that mark this item as the current section. */
   match: string[];
   roles?: 'admin' | 'billing' | 'clinical';
@@ -31,20 +27,88 @@ const NAV_ITEMS: ShellNavItem[] = [
     match: ['/visits', '/visit/', '/encounter/', '/telemed/'],
     roles: 'clinical',
   },
-  { id: 'patients', roles: 'clinical', label: 'Patients', href: '/patients', match: ['/patients', '/patient/'] },
+  {
+    id: 'patients',
+    roles: 'clinical',
+    label: 'Patients',
+    href: '/patients',
+    match: ['/patients', '/patient/'],
+  },
   { id: 'tasks', roles: 'clinical', label: 'Tasks', href: '/tasks', match: ['/tasks'] },
   { id: 'fax', roles: 'clinical', label: 'Fax', href: '/fax', match: ['/fax'] },
-  { id: 'labs-inbox', roles: 'clinical', label: 'Lab inbox', href: '/labs-inbox', match: ['/labs', '/radiology'] },
-  { id: 'billing', label: 'Billing', href: '/billing/claims', match: ['/billing'], roles: 'billing' },
-  { id: 'reports', label: 'Reports', href: '/reports', match: ['/reports'] },
-  { id: 'admin', label: 'Admin', href: '/admin', match: ['/admin'], roles: 'admin' },
+  {
+    id: 'labs-inbox',
+    roles: 'clinical',
+    label: 'Lab inbox',
+    href: '/labs-inbox',
+    match: ['/labs', '/radiology'],
+  },
+  {
+    id: 'billing',
+    label: 'Billing',
+    href: '/billing/claims',
+    match: ['/billing'],
+    group: 'Back office',
+    roles: 'billing',
+  },
+  { id: 'reports', label: 'Reports', href: '/reports', match: ['/reports'], group: 'Back office' },
+  { id: 'admin', label: 'Admin', href: '/admin', match: ['/admin'], roles: 'admin', group: 'Back office' },
 ];
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
-const SHORTCUT = isMac ? '⌘K' : 'Ctrl+K';
+function renderRouterLink({ href, children, ...props }: AppSidebarLinkProps) {
+  return (
+    <Link to={href} {...props}>
+      {children}
+    </Link>
+  );
+}
 
-function renderRouterLink({ href, ...props }: NavbarLinkProps) {
-  return <Link to={href} {...props} />;
+const dayKey = (iso?: string) => {
+  const date = parseTime(iso);
+  return date ? localDateKey(date) : '';
+};
+
+interface NavCounts {
+  inOffice?: number;
+  openTasks?: number;
+  labInbox?: number;
+}
+
+/**
+ * Live counts for the clinical worklists (today's in-office patients, open tasks, unmatched labs) in the sidebar, refreshed when the route changes and once
+ * a minute. A count that fails to load is simply left off.
+ */
+function useNavCounts(enabled: boolean, routeKey: string): NavCounts {
+  const [counts, setCounts] = useState<NavCounts>({});
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const load = async () => {
+      const [appointments, tasks, labs] = await Promise.allSettled([
+        api.getAppointments({ status: 'in-office' }),
+        api.getTasks(),
+        api.backoffice.getLabsInbox('inbox'),
+      ]);
+      if (cancelled) return;
+      setCounts({
+        inOffice:
+          appointments.status === 'fulfilled'
+            ? appointments.value.filter((a) => a.status === 'in-office' && dayKey(a.scheduledTime) === localDateKey())
+                .length
+            : undefined,
+        openTasks:
+          tasks.status === 'fulfilled' ? tasks.value.filter((t) => t.status !== 'completed').length : undefined,
+        labInbox: labs.status === 'fulfilled' ? labs.value.length : undefined,
+      });
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [enabled, routeKey]);
+  return counts;
 }
 
 export function AppLayout() {
@@ -58,6 +122,8 @@ export function AppLayout() {
   // Billing-only users cannot read patients or visits, so they get no patient search.
   const patientSearch = usePatientCommands(paletteOpen && isClinical);
 
+  const counts = useNavCounts(isClinical, location.pathname);
+
   const visibleNavItems = useMemo(
     () =>
       NAV_ITEMS.filter((item) => {
@@ -67,6 +133,17 @@ export function AppLayout() {
         return true;
       }),
     [canViewBilling, canAdmin, isClinical],
+  );
+
+  const sidebarItems = useMemo(
+    () =>
+      visibleNavItems.map((item): AppSidebarItem => {
+        if (item.id === 'tracking-board') return { ...item, count: counts.inOffice, countLabel: 'in office' };
+        if (item.id === 'tasks') return { ...item, count: counts.openTasks, countLabel: 'open tasks' };
+        if (item.id === 'labs-inbox') return { ...item, count: counts.labInbox, countLabel: 'unmatched results' };
+        return item;
+      }),
+    [visibleNavItems, counts],
   );
 
   // A clinical page opened by a non-clinical role (an old link, a bookmark) goes to that role's start page.
@@ -137,44 +214,20 @@ export function AppLayout() {
       : 'Type a patient name, date of birth, MRN or phone number.';
 
   return (
-    <div className="ehr-shell">
-      <a className="ehr-skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <Navbar
-        logo={<CareConnectLogo />}
-        domain={import.meta.env.DEV ? 'example.com' : undefined}
-        items={visibleNavItems}
+    <>
+      <AppShell
+        items={sidebarItems}
         activeItem={activeNav}
         renderLink={renderRouterLink}
-        navLabel="Main navigation"
-        userMenu={
-          <div className="ehr-header-actions">
-            <button
-              type="button"
-              className="ehr-search-button"
-              aria-label={`Search patients and pages (${SHORTCUT})`}
-              aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-              onClick={() => setPaletteOpen(true)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-                <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-              <span className="ehr-search-button__label">Search</span>
-              <kbd className="ehr-search-button__kbd" aria-hidden>
-                {SHORTCUT}
-              </kbd>
-            </button>
-            <UserMenu user={user} onSignOut={logout} />
-          </div>
-        }
-      />
-      <div id="main-content" className="ehr-main" tabIndex={-1}>
+        domain={import.meta.env.DEV ? 'example.com' : undefined}
+        onSearch={() => setPaletteOpen(true)}
+        userMenu={<UserMenu user={user} onSignOut={logout} />}
+        locationKey={location.pathname}
+      >
         <RouteErrorBoundary resetKey={location.pathname}>
           {blocked ? <Navigate to={homePathFor(user?.role)} replace /> : <Outlet />}
         </RouteErrorBoundary>
-      </div>
+      </AppShell>
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -191,6 +244,6 @@ export function AppLayout() {
           </span>
         }
       />
-    </div>
+    </>
   );
 }

@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T17:31:05.629885+00:00",
+  "title": "Design System: CareConnect",
+  "extensions": {
+    "colorMeta": {
+      "evergreen": {
+        "role": "primary",
+        "displayName": "Evergreen",
+        "canonical": "#0E4D3C",
+        "tonalRamp": ["#062A20", "#0A3A2D", "#0E4D3C", "#13664F", "#1A7A50", "#7FE0B4", "#D3F0DE", "#E3F4EA"]
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#C2461F",
+        "tonalRamp": ["#3A1E16", "#7A2B12", "#9A3412", "#C2461F", "#FF7A59", "#FFB59E", "#FFE1D6", "#FFE9E1"]
+      },
+      "sage-ground": {
+        "role": "neutral",
+        "displayName": "Sage Ground",
+        "canonical": "#F4F5F0",
+        "tonalRamp": ["#0F1A17", "#24302B", "#4D5A55", "#66726C", "#8C968F", "#E3E6DF", "#ECEEE8", "#F4F5F0"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0F1A17"
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "Ink Surface (--cc-sign)",
+        "canonical": "#0F1A17"
+      },
+      "frontdesk": {
+        "role": "tertiary",
+        "displayName": "Front desk mint",
+        "canonical": "#D3F0DE",
+        "tonalRamp": ["#10261E", "#173A2C", "#0E4D3C", "#1F8A5B", "#6FD9A2", "#A8EBC6", "#D3F0DE", "#ECF8F0"]
+      },
+      "clinical": {
+        "role": "tertiary",
+        "displayName": "Clinical sky",
+        "canonical": "#DDEBFB",
+        "tonalRamp": ["#0F2136", "#16304F", "#1D4F91", "#2F6FD6", "#8DB8FF", "#B5D3FA", "#DDEBFB", "#EEF5FD"]
+      },
+      "labs": {
+        "role": "tertiary",
+        "displayName": "Labs amber",
+        "canonical": "#FFF1CC",
+        "tonalRamp": ["#261F0A", "#3A2E0D", "#7A5200", "#E9A817", "#F6C04D", "#F8D77A", "#FFF1CC", "#FFF8E6"]
+      },
+      "billing": {
+        "role": "tertiary",
+        "displayName": "Billing peach",
+        "canonical": "#FFE1D6",
+        "tonalRamp": ["#2C1712", "#43221A", "#9A3412", "#C2461F", "#FF8A6B", "#FFB59E", "#FFE1D6", "#FFF1EB"]
+      },
+      "messages": {
+        "role": "tertiary",
+        "displayName": "Messages lilac",
+        "canonical": "#E7E2FB",
+        "tonalRamp": ["#1C1838", "#2A2350", "#4A3BA8", "#6B5BD0", "#A99CF0", "#CFC6FF", "#E7E2FB", "#F3F0FD"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One greeting or page headline per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1-h4 page and section heads."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and section titles."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Times, counts, money and vitals in tabular figures; stat values and the next-visit date."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs; tabular figures on by default."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small sentence-case label over a value (.cc-sign-label)."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Identifiers only: MRNs, claim and confirmation numbers, codes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(15, 26, 23, 0.05)",
+        "purpose": "Resting cards, nav track, pills."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 10px 24px -12px rgba(15, 26, 23, 0.18)",
+        "purpose": "Hover lift, primary-button hover, elevated cards."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 28px 56px -24px rgba(15, 26, 23, 0.30)",
+        "purpose": "Overlays, modals, dark-theme hero."
+      },
+      {
+        "name": "hero-glow",
+        "value": "0 28px 56px -28px rgb(14 77 60 / 0.6)",
+        "purpose": "Evergreen next-visit hero, light theme only."
+      },
+      {
+        "name": "dark-sm/md/lg",
+        "value": "0 1px 2px rgba(0,0,0,0.4) / 0 10px 24px -12px rgba(0,0,0,0.6) / 0 28px 56px -24px rgba(0,0,0,0.7)",
+        "purpose": "Dark theme replacements."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing for transitions and entrances (web)."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.2, 0.64, 1)",
+        "purpose": "Gentle confirmation overshoot, used only by the booking-confirmed ticket entrance (from scale 0.85)."
+      },
+      {
+        "name": "native-ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Native Reanimated ease-out, read from the generated tokens (easing.easeOut); matches web."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Hover, press, colour."
+      },
+      {
+        "name": "duration-base",
+        "value": "240ms",
+        "purpose": "State changes, swaps, badges."
+      },
+      {
+        "name": "duration-slow",
+        "value": "480ms",
+        "purpose": "Entrances, track growth."
+      },
+      {
+        "name": "transition",
+        "value": "180ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Shorthand for simple hovers."
+      },
+      {
+        "name": "stagger",
+        "value": "50ms",
+        "purpose": "Gap between staggered entrance items (web and native)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "portal-home-single-column",
+        "value": "64rem"
+      },
+      {
+        "name": "navbar-max",
+        "value": "1440px"
+      }
+    ],
+    "themes": {
+      "web": ["light", "dark ([data-theme='dark'])"],
+      "native": ["light"]
+    },
+    "determinism": {
+      "storyNow": "2026-10-18T14:05:00-05:00",
+      "storyNowSource": "apps/portal/src/fixtures/stories.ts",
+      "liveClockStories": "One per showpiece, intentionally on the real clock."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one evergreen pill action per view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Check in</button>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-btn{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;font-size:14px;font-weight:600;letter-spacing:-0.005em;border:0;border-radius:9999px;cursor:pointer;transition:background-color 150ms var(--cc-ease),box-shadow 150ms var(--cc-ease),transform 150ms var(--cc-ease);} .ds-btn:active{transform:scale(0.98);} .ds-btn:focus-visible{outline:2px solid var(--cc-primary-text);outline-offset:2px;} .ds-btn-primary{background:var(--cc-primary);color:#fff;} .ds-btn-primary:hover{background:var(--cc-primary-light);box-shadow:var(--cc-shadow-md);} .ds-btn-primary:active{background:var(--cc-primary-dark);box-shadow:none;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White pill with an inset hairline ring.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Add patient</button>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-btn{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;font-size:14px;font-weight:600;letter-spacing:-0.005em;border:0;border-radius:9999px;cursor:pointer;transition:background-color 150ms var(--cc-ease),box-shadow 150ms var(--cc-ease),transform 150ms var(--cc-ease);} .ds-btn:active{transform:scale(0.98);} .ds-btn:focus-visible{outline:2px solid var(--cc-primary-text);outline-offset:2px;} .ds-btn-secondary{background:var(--cc-bg-elevated);color:var(--cc-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-border-strong) 45%,var(--cc-border));} .ds-btn-secondary:hover{background:var(--cc-bg-muted);box-shadow:inset 0 0 0 1px var(--cc-border-strong);}"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Coral tint for needs-attention actions such as paying.",
+      "html": "<button class=\"ds-btn ds-btn-accent\">Pay $45.00</button>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-btn{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;font-size:14px;font-weight:600;letter-spacing:-0.005em;border:0;border-radius:9999px;cursor:pointer;transition:background-color 150ms var(--cc-ease),box-shadow 150ms var(--cc-ease),transform 150ms var(--cc-ease);} .ds-btn:active{transform:scale(0.98);} .ds-btn:focus-visible{outline:2px solid var(--cc-primary-text);outline-offset:2px;} .ds-btn-accent{background:var(--cc-accent-subtle);color:var(--cc-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-accent-light) 35%,transparent);} .ds-btn-accent:hover{background:var(--cc-area-billing);}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet evergreen text action.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">All visits</button>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-btn{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;font-size:14px;font-weight:600;letter-spacing:-0.005em;border:0;border-radius:9999px;cursor:pointer;transition:background-color 150ms var(--cc-ease),box-shadow 150ms var(--cc-ease),transform 150ms var(--cc-ease);} .ds-btn:active{transform:scale(0.98);} .ds-btn:focus-visible{outline:2px solid var(--cc-primary-text);outline-offset:2px;} .ds-btn-ghost{background:transparent;color:var(--cc-primary-text);} .ds-btn-ghost:hover{background:var(--cc-primary-subtle);}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-in-office",
+      "description": "Soft sentence-case status pill on a service hue, optional dot.",
+      "html": "<span class=\"ds-badge\"><span class=\"ds-badge-dot\"></span>In office</span>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-badge{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 11px;font-size:12px;font-weight:600;line-height:1;border-radius:9999px;background:var(--cc-area-clinical);color:var(--cc-area-clinical-ink);} .ds-badge-dot{width:7px;height:7px;border-radius:50%;background:#2F6FD6;}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Soft white panel on the sage ground; interactive cards lift 2px.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Your care team</h3><p class=\"ds-card-body\">Three clinicians, one message away.</p></div>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-card{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;background:var(--cc-bg-elevated);border:1px solid color-mix(in srgb,var(--cc-border) 70%,transparent);border-radius:14px;box-shadow:var(--cc-shadow-sm);padding:20px 24px;transition:transform 240ms var(--cc-ease),box-shadow 240ms var(--cc-ease);} .ds-card:hover{transform:translateY(-2px);box-shadow:var(--cc-shadow-md);} .ds-card-title{margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:var(--cc-text);} .ds-card-body{margin:0;color:var(--cc-text-secondary);}"
+    },
+    {
+      "name": "Alert Stat Card",
+      "kind": "card",
+      "refersTo": "stat-card-alert",
+      "description": "Coral-tinted stat panel for the one figure that needs attention now.",
+      "html": "<div class=\"ds-stat\"><span class=\"ds-stat-label\">Longest wait</span><span class=\"ds-stat-value\">47 min</span></div>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-stat{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;background:var(--cc-accent-subtle);border-radius:14px;box-shadow:var(--cc-shadow-sm);padding:20px 24px;} .ds-stat-label{font-size:13px;font-weight:500;color:var(--cc-area-billing-ink);} .ds-stat-value{font-size:40px;font-weight:650;letter-spacing:-0.025em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--cc-text);}"
+    },
+    {
+      "name": "Pill Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Places in a pill group on a white floating track; current place is an ink pill.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-nav-active\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Visits</a><a class=\"ds-nav-link\" href=\"#\">Messages</a></nav>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-nav{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:inline-flex;gap:2px;padding:4px;background:var(--cc-bg-elevated);border:1px solid color-mix(in srgb,var(--cc-border) 70%,transparent);border-radius:9999px;box-shadow:var(--cc-shadow-sm);} .ds-nav-link{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;font-size:14px;font-weight:500;color:var(--cc-text-secondary);text-decoration:none;border-radius:9999px;transition:background-color 240ms var(--cc-ease),color 150ms var(--cc-ease);} .ds-nav-link:hover{background:var(--cc-bg-muted);color:var(--cc-text);} .ds-nav-link:focus-visible{outline:2px solid var(--cc-primary-text);outline-offset:-2px;} .ds-nav-active,.ds-nav-active:hover{background:var(--cc-text);color:var(--cc-bg-elevated);font-weight:600;}"
+    },
+    {
+      "name": "Next-visit Hero",
+      "kind": "custom",
+      "refersTo": "next-visit-hero",
+      "description": "Evergreen signature panel: countdown chip, large date, actions (portrait omitted in snippet).",
+      "html": "<section class=\"ds-hero\"><span class=\"ds-hero-chip\"><span class=\"ds-hero-dot\"></span>Your next visit · in 2 days</span><p class=\"ds-hero-date\">Tue, Oct 20</p><p class=\"ds-hero-meta\">9:30 AM · Annual wellness visit</p><button class=\"ds-hero-btn\">Check in early</button></section>",
+      "css": ":root{--cc-primary:#0E4D3C;--cc-primary-light:#13664F;--cc-primary-dark:#0A3A2D;--cc-primary-subtle:#E3F4EA;--cc-primary-text:#13664F;--cc-accent-subtle:#FFE9E1;--cc-accent-light:#FF7A59;--cc-bg:#F4F5F0;--cc-bg-elevated:#FFFFFF;--cc-bg-muted:#ECEEE8;--cc-border:#E3E6DF;--cc-border-strong:#8C968F;--cc-text:#0F1A17;--cc-text-secondary:#4D5A55;--cc-area-clinical:#DDEBFB;--cc-area-clinical-ink:#1D4F91;--cc-area-billing:#FFE1D6;--cc-area-billing-ink:#9A3412;--cc-area-frontdesk:#D3F0DE;--cc-area-messages:#E7E2FB;--cc-area-messages-ink:#4A3BA8;--cc-shadow-sm:0 1px 2px rgba(15,26,23,.05);--cc-shadow-md:0 10px 24px -12px rgba(15,26,23,.18);--cc-ease:cubic-bezier(0.22,1,0.36,1);} .ds-hero{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:32px 32px 32px 36px;background:var(--cc-primary);color:#fff;border-radius:28px;box-shadow:0 28px 56px -28px rgb(14 77 60 / .6);} .ds-hero-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px 7px 12px;font-size:14px;font-weight:550;background:rgb(255 255 255 / .14);border-radius:9999px;} .ds-hero-dot{width:8px;height:8px;border-radius:50%;background:var(--cc-area-frontdesk);box-shadow:0 0 0 4px rgb(211 240 222 / .22);} .ds-hero-date{margin:8px 0 0;font-size:52px;font-weight:650;letter-spacing:-0.03em;line-height:1;font-variant-numeric:tabular-nums;} .ds-hero-meta{margin:0;color:rgb(255 255 255 / .76);font-size:18px;} .ds-hero-btn{font-family:'Figtree Variable',Figtree,system-ui,sans-serif;min-height:48px;padding:0 24px;font-size:16px;font-weight:600;border:0;border-radius:9999px;background:var(--cc-area-frontdesk);color:var(--cc-primary);cursor:pointer;transition:transform 150ms var(--cc-ease);} .ds-hero-btn:hover{filter:brightness(0.96);} .ds-hero-btn:active{transform:scale(0.98);} .ds-hero-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Family Health System",
+    "overview": "**Creative North Star: \"The Family Health System\"**\n\nCareConnect should look like a calm, modern health system you would trust with your family. Headlines speak to the person in sentence case (\"Hi Alice. Here's what's coming up.\"), real clinicians appear in real photographs, and soft rounded white surfaces sit on a sage-white ground so that one thing leads each screen: the evergreen next-visit panel in the portal, the coral longest-wait panel on the EHR tracking board.\n\nStaff surfaces run dense (queues, tables, wait tracks) but stay quiet: light sidebar, hairline tables, hue pills only where status lives. Patient surfaces are gentle: big dates, a one-sentence answer to \"what's next\", and an obvious action. Motion is purposeful and time-aware (live clocks, countdown chips, growing wait tracks), and always resolves to a resting frame so Chromatic snapshots are stable.\n\nRejected: the first \"Hospital signs\" rendition (navy band, condensed uppercase labels, square plates, a colour band on every panel). It read as generic and AI-made. Also rejected: the grey one-blue-accent clinic dashboard, template SaaS, playful consumer wellness, and icon-tile + title + subtitle + chevron rows everywhere. bswhealth.com is a tone and craft bar only; never borrow its name, logo or palette.",
+    "keyCharacteristics": [
+      "Sage-white ground, white rounded panels (14px; 20px for asides, 28px for the one hero).",
+      "Evergreen primary, coral for \"needs attention now\", five service hues as soft tints with deep inks.",
+      "Figtree everywhere in sentence case at 500/650 with tight tracking; Geist Mono only for identifiers.",
+      "Pill buttons, pill badges, pill navigation.",
+      "Real clinician stand-in photography with provenance sidecars.",
+      "Light and dark themes on web; deterministic time in every story."
+    ],
+    "rules": [
+      {
+        "name": "The One Coral Rule",
+        "body": "Coral marks the single thing that needs attention now. If two coral elements compete on one screen, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Hue, Same Meaning Rule",
+        "body": "A service hue always means its area (badge, avatar tint, stat card wash, nav dot, timeline dot). Never pick a hue for variety.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Headings and figures are 650; labels are 500; controls and emphasised names are 600. Avoid 700+ on web.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift Rule",
+        "body": "Whole-surface click targets lift 2px and gain `shadow-md` on hover, and settle to `scale(0.995)` on press (`.cc-hover-lift`, `.cc-card--interactive`). Static surfaces never lift.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Resting Frame Rule",
+        "body": "Every keyframe ends on the element's visible resting state. Reduced motion collapses all animations and transitions to 0.01ms and jumps to that frame; Chromatic pauses CSS animations at their end and snapshots the same frame.",
+        "section": "motion"
+      },
+      {
+        "name": "The Fixed Clock Rule",
+        "body": "Anything time-dependent (countdowns, waits, \"Today\" markers, greetings) takes an injectable `now`. Stories pass a fixed `STORY_NOW` (`2026-10-18T14:05:00-05:00` in `apps/portal/src/fixtures/stories.ts`) so snapshots never drift. Each showpiece has exactly one `LiveClock` story on the real clock, which is intentionally non-deterministic; leave it that way.",
+        "section": "motion"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour, radius, space, shadow and motion value from `--cc-*` tokens (web) or `@careconnect/design-tokens` (native); change them in `packages/design-tokens/tokens.json` and run `npm run tokens`.",
+      "**Do** write every headline, label, button and badge in sentence case, Figtree 650 for headings with -0.02em tracking.",
+      "**Do** keep buttons as pills at fixed heights (32 / 40 / 48px web; 36 / 44 / 52 native), one evergreen primary per view.",
+      "**Do** use service hues by area meaning, with the `-ink` token for text on the tint and `-subtle` for whole-panel washes.",
+      "**Do** reserve coral for the one thing that needs attention now (longest wait, balance due, refill running out).",
+      "**Do** set times, counts, money and vitals in tabular figures; set MRNs and claim numbers in Geist Mono.",
+      "**Do** design and story every state: loading, empty, long names, large text, dark theme (web), no visit.",
+      "**Do** pass a fixed `now` to time-dependent components in stories and keep one `LiveClock` story per showpiece.",
+      "**Do** ship each photograph with its `.jpg.json` provenance sidecar and map it to a demo clinician."
+    ],
+    "donts": [
+      "**Don't** return to the rejected \"Hospital signs\" look: navy bands, condensed uppercase labels, square plates, a colour band on every panel.",
+      "**Don't** add uppercase eyebrows or kickers above headlines; a small sentence-case label over a value is the only overline.",
+      "**Don't** build icon-tile + title + subtitle + chevron rows as the default list pattern.",
+      "**Don't** nest a card inside a card, or give anything but the single hero the 28px radius and hero shadow.",
+      "**Don't** copy bswhealth.com's name, logo or palette; it is a tone reference only.",
+      "**Don't** invent clinicians, testimonials, certifications, compliance badges, outcome numbers or real companies.",
+      "**Don't** write a keyframe whose last frame is hidden or off-position; don't read `Date.now()` directly in a component that a story renders.",
+      "**Don't** assume dark mode on native: the Expo app is light only until native theming lands.",
+      "**Don't** hardcode hex values in app CSS; there are none today."
+    ]
+  }
+}

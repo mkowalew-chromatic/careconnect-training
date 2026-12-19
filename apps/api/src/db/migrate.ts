@@ -5,11 +5,61 @@ import { execute, queryAll, queryOne } from './helpers.js';
 import { assignPaperworkToAppointment } from '../services/paperwork.js';
 import { ensureDemoPatientWorkflows } from './demo-patient-data.js';
 import { seededPassword } from './seeded-password.js';
+import { PAYERS, PROVIDERS } from './demo-directory.js';
+import { RENDERING_PROVIDERS } from './parity-migrate.js';
+
+/**
+ * Dr. Priya Raman joined the demo clinic after the first seeds. Give a
+ * database seeded before then her account, weekday schedule and billing
+ * identity, so the portal's clinician photos all have someone to match.
+ */
+function ensureProviderAccounts() {
+  if (!queryOne("SELECT id FROM users WHERE role = 'Provider' LIMIT 1")) return;
+  if (!queryOne('SELECT id FROM users WHERE email = ?', PROVIDERS.raman)) {
+    const id = uuid();
+    execute(
+      'INSERT INTO users (id, email, password_hash, first_name, last_name, role) VALUES (?, ?, ?, ?, ?, ?)',
+      id,
+      PROVIDERS.raman,
+      bcrypt.hashSync(seededPassword(), 10),
+      'Priya',
+      'Raman',
+      'Provider',
+    );
+    const loc =
+      queryOne("SELECT id FROM locations WHERE name = 'Main Clinic'") ?? queryOne('SELECT id FROM locations LIMIT 1');
+    if (loc) {
+      for (let day = 1; day <= 5; day++) {
+        execute(
+          'INSERT INTO schedules (id, practitioner_id, location_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)',
+          uuid(),
+          id,
+          String(loc.id),
+          day,
+          '08:00',
+          '17:00',
+        );
+      }
+    }
+  }
+  if (queryOne('SELECT id FROM rendering_providers LIMIT 1')) {
+    for (const p of RENDERING_PROVIDERS) {
+      if (queryOne('SELECT id FROM rendering_providers WHERE name = ?', p.name)) continue;
+      execute(
+        'INSERT INTO rendering_providers (id, name, npi, specialty) VALUES (?, ?, ?, ?)',
+        uuid(),
+        p.name,
+        p.npi,
+        p.specialty,
+      );
+    }
+  }
+}
 
 function ensurePatientPortalUsers() {
   // patient_id column now owned by migrations/0002-users-patient-id-column.ts —
   // db:migrate must run before this function is called against a fresh DB.
-  const patients = queryAll('SELECT id, first_name, last_name FROM patients ORDER BY created_at LIMIT 2');
+  const patients = queryAll('SELECT id, first_name, last_name FROM patients ORDER BY created_at, rowid LIMIT 2');
   for (const p of patients) {
     const email = `${String(p.first_name).toLowerCase()}.${String(p.last_name).toLowerCase()}@example.com`;
     const existing = queryOne('SELECT id FROM users WHERE email = ?', email);
@@ -35,6 +85,7 @@ export function migrateModules() {
   // migrateParitySchema() now owned by migrations/0001-parity-schema.ts —
   // db:migrate must run before this function is called against a fresh DB.
   ensurePatientPortalUsers();
+  ensureProviderAccounts();
   for (const q of DEFAULT_QUESTIONNAIRES) {
     const existing = queryOne('SELECT id FROM questionnaires WHERE slug = ?', q.slug);
     if (existing) {
@@ -82,14 +133,14 @@ export function migrateModules() {
     execute(
       'INSERT INTO fax_inbound (id, sender_fax, status, pages) VALUES (?, ?, ?, ?)',
       uuid(),
-      '(555) 900-1234',
+      '(217) 555-0191',
       'unmatched',
       3,
     );
     execute(
       'INSERT INTO fax_inbound (id, sender_fax, status, pages) VALUES (?, ?, ?, ?)',
       uuid(),
-      '(555) 900-5678',
+      '(217) 555-0192',
       'unmatched',
       1,
     );
@@ -119,7 +170,7 @@ export function migrateModules() {
     execute(
       'INSERT INTO eras (id, payer_name, check_number, total_amount) VALUES (?, ?, ?, ?)',
       eraId,
-      'Blue Cross Blue Shield',
+      PAYERS.lakeshore,
       'CHK-88421',
       2450.0,
     );
@@ -151,7 +202,7 @@ export function migrateModules() {
         String(enc.id),
         String(enc.patient_id),
         'draft',
-        'Blue Cross Blue Shield',
+        PAYERS.lakeshore,
         310,
       );
       execute(

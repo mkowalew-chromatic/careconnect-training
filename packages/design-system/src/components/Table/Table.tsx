@@ -85,12 +85,27 @@ export interface EmptyStateProps {
   action?: ReactNode;
   /** Render the title as a heading at this level (2–4) when the empty state stands in for a page section. Defaults to a paragraph. */
   headingLevel?: 2 | 3 | 4;
+  /** Pictogram shown on the tile above the title. Defaults to a search glyph; pass `null` to hide it. */
+  icon?: ReactNode;
 }
 
-export function EmptyState({ title, description, action, headingLevel }: EmptyStateProps) {
+const EMPTY_GLYPH = (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
+    <path
+      d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export function EmptyState({ title, description, action, headingLevel, icon = EMPTY_GLYPH }: EmptyStateProps) {
   const TitleTag = headingLevel ? (`h${headingLevel}` as const) : 'p';
   return (
     <div className="cc-empty-state">
+      {icon && <span className="cc-empty-state__plate">{icon}</span>}
       <TitleTag className="cc-empty-state__title">{title}</TitleTag>
       {description && <p className="cc-empty-state__description">{description}</p>}
       {action}

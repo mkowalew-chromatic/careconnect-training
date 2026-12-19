@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  PageContainer,
   Select,
   Table,
   TableBody,
@@ -15,6 +14,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
 import { LoadState, Section, errorMessage, formatCurrency, formatDate, useLoad } from '../../components/backoffice';
 
 export function CreateClaimPage() {
@@ -189,7 +189,7 @@ export function CreateClaimPage() {
                         }}
                       />
                     </TableCell>
-                    <TableCell className="bo-tabular">{c.cptCode}</TableCell>
+                    <TableCell className="bo-mono">{c.cptCode}</TableCell>
                     <TableCell>{c.description}</TableCell>
                     <TableCell className="bo-num">{formatCurrency(c.defaultAmount)}</TableCell>
                   </TableRow>

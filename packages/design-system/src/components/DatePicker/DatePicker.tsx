@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { useId, type InputHTMLAttributes } from 'react';
+import { FieldErrorIcon } from '../Input/FieldIcons';
 import './DatePicker.css';
 
 export interface DatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -29,6 +30,7 @@ export function DatePicker({ label, error, fullWidth, className, id, ...props }:
       />
       {error && (
         <span id={errorId} className="cc-date-picker__error">
+          <FieldErrorIcon />
           {error}
         </span>
       )}
@@ -54,9 +56,7 @@ export function DateRangePicker({ label, value, onChange, fullWidth }: DateRange
       {label && <span className="cc-date-range__label">{label}</span>}
       <div className="cc-date-range__inputs">
         <DatePicker label="From" value={value.from} onChange={(e) => onChange({ ...value, from: e.target.value })} />
-        <span className="cc-date-range__sep" aria-hidden>
-          –
-        </span>
+        <span className="cc-date-range__sep" aria-hidden />
         <DatePicker label="To" value={value.to} onChange={(e) => onChange({ ...value, to: e.target.value })} />
       </div>
     </div>

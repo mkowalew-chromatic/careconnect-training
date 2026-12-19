@@ -1,18 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type Appointment, type ServiceCategory } from '@careconnect/api-client';
-import {
-  Button,
-  Card,
-  CardContent,
-  Alert,
-  Checkbox,
-  Divider,
-  PageLoading,
-  RadioGroup,
-  Textarea,
-} from '@careconnect/design-system';
+import { Button, Card, CardContent, Alert, Checkbox, PageLoading, Textarea } from '@careconnect/design-system';
 import { LoadError } from '../components/LoadError';
+import { OptionPlates } from '../components/OptionPlates';
+import { PortalIcon } from '../components/PortalIcon';
 import { PortalPage } from '../components/PortalPage';
 import { StepIndicator } from '../components/StepIndicator';
 import { errorMessage } from '../lib/errors';
@@ -24,17 +16,16 @@ export function ServiceModePage() {
 
   return (
     <PortalPage lead={<StepIndicator step={1} />} title="How would you like to be seen?">
-      <RadioGroup
+      <OptionPlates
         name="service-mode"
-        label="Visit type"
+        legend="Visit type"
         value={mode}
-        onChange={(e) => setMode(e.target.value)}
+        onChange={setMode}
         options={[
-          { value: 'in-person', label: 'In person', description: 'Visit a clinic location' },
-          { value: 'virtual', label: 'Virtual', description: 'Video visit from home' },
+          { value: 'in-person', label: 'In person', description: 'Visit a clinic location', area: 'frontdesk' },
+          { value: 'virtual', label: 'Virtual', description: 'Video visit from home', area: 'clinical' },
         ]}
       />
-      <Divider />
       <div className="portal-actions">
         <Button variant="ghost" onClick={() => navigate('/')}>
           Back
@@ -88,6 +79,7 @@ export function ServiceCategoryPage() {
           >
             <span className="portal-card-option__title">{s.name}</span>
             <p>{s.description}</p>
+            <PortalIcon name="chevronRight" className="portal-card-option__arrow" />
           </button>
         ))}
       </div>
@@ -115,6 +107,7 @@ export function ChoosePatientPage() {
         {options.map((o) => (
           <button key={o.title} type="button" className="portal-card-option" onClick={() => navigate(o.to)}>
             <span className="portal-card-option__title">{o.title}</span>
+            <PortalIcon name="chevronRight" className="portal-card-option__arrow" />
           </button>
         ))}
       </div>

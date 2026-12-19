@@ -12,6 +12,14 @@ export interface DataGridColumn<T> {
   accessor: (row: T) => ReactNode;
   sortValue?: (row: T) => string | number;
   width?: string;
+  /** Right-align the column and set its figures in tabular numerals (amounts, counts, times). */
+  numeric?: boolean;
+  /** Size the column to its content and never wrap it, e.g. for an actions column. Keeps actions reachable when other cells hold long text. */
+  shrink?: boolean;
+  /** Keep the cell on one line and cut it with an ellipsis; the full text stays available as a tooltip via `cellTitle`. */
+  truncate?: boolean;
+  /** Plain-text version of the cell, used as its `title` when `truncate` is set. */
+  cellTitle?: (row: T) => string;
 }
 
 export interface DataGridRowLinkProps {
@@ -41,6 +49,61 @@ export interface DataGridProps<T> {
   label?: string;
   /** Noun used in the result count, e.g. `['patient', 'patients']`. */
   countLabel?: [singular: string, plural: string];
+  /** Secondary line under the empty message, e.g. how to widen the search. */
+  emptyDescription?: string;
+  /** Action shown in the empty state, e.g. a "Clear filters" button. */
+  emptyAction?: ReactNode;
+  /** Show skeleton rows in place of data while it loads. */
+  loading?: boolean;
+  /** Number of skeleton rows shown while loading. Defaults to 5. */
+  loadingRows?: number;
+  /** Keys of rows to mark as selected. */
+  selectedKeys?: string[];
+  /** Cap the grid's height (e.g. `'420px'`); the body scrolls and the column heads stay pinned. */
+  maxHeight?: string;
+}
+
+function SortGlyph({ state }: { state: 'none' | 'asc' | 'desc' }) {
+  return (
+    <svg
+      className="cc-data-grid__sort-icon"
+      viewBox="0 0 12 16"
+      width="10"
+      height="14"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M2 6l4-4 4 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity={state === 'desc' ? 0.3 : 1}
+      />
+      <path
+        d="M2 10l4 4 4-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity={state === 'asc' ? 0.3 : 1}
+      />
+    </svg>
+  );
+}
+
+function EmptyGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 const INTERACTIVE = 'a, button, input, select, textarea, label, [role="button"], [role="link"], [tabindex]';
@@ -59,6 +122,12 @@ export function DataGrid<T>({
   renderRowLink,
   label = 'Table results',
   countLabel = ['row', 'rows'],
+  emptyDescription,
+  emptyAction,
+  loading = false,
+  loadingRows = 5,
+  selectedKeys,
+  maxHeight,
 }: DataGridProps<T>) {
   const [query, setQuery] = useState('');
   const [sortCol, setSortCol] = useState<string | null>(null);
@@ -135,8 +204,16 @@ export function DataGrid<T>({
   const rowFocusable = Boolean(onRowClick && !getRowHref);
   const searchName = searchLabel ?? (searchPlaceholder.replace(/…|\.\.\.$/, '').trim() || 'Search');
 
+  const cellClass = (col: DataGridColumn<T>) =>
+    clsx(
+      'cc-data-grid__cell',
+      col.numeric && 'cc-data-grid__cell--numeric',
+      col.shrink && 'cc-data-grid__cell--shrink',
+      col.truncate && 'cc-data-grid__cell--truncate',
+    );
+
   return (
-    <div className="cc-data-grid">
+    <div className={clsx('cc-data-grid', maxHeight && 'cc-data-grid--pinned')} aria-busy={loading || undefined}>
       {searchFilter && (
         <div className="cc-data-grid__toolbar">
           <Input
@@ -145,16 +222,29 @@ export function DataGrid<T>({
             placeholder={searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path
+                  d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
             fullWidth
           />
           <span className="cc-data-grid__count" role="status">
-            {filtered.length} {filtered.length === 1 ? countLabel[0] : countLabel[1]}
+            {loading
+              ? `Loading ${countLabel[1]}`
+              : `${filtered.length} ${filtered.length === 1 ? countLabel[0] : countLabel[1]}`}
           </span>
         </div>
       )}
       <div
         ref={scrollRef}
         className="cc-data-grid__scroll"
+        style={maxHeight ? { maxHeight } : undefined}
         {...(overflowing ? { tabIndex: 0, role: 'region', 'aria-label': `${label} (scrolls horizontally)` } : {})}
       >
         <table className="cc-data-grid__table" aria-label={label}>
@@ -177,15 +267,15 @@ export function DataGrid<T>({
                       'cc-data-grid__header',
                       sortable && 'cc-data-grid__header--sortable',
                       active && 'cc-data-grid__header--active',
+                      col.numeric && 'cc-data-grid__header--numeric',
+                      col.shrink && 'cc-data-grid__header--shrink',
                     )}
                     aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                   >
                     {sortable ? (
                       <button type="button" className="cc-data-grid__sort" onClick={() => toggleSort(col.id)}>
                         {headerText}
-                        <span className="cc-data-grid__sort-icon" aria-hidden>
-                          {active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
-                        </span>
+                        <SortGlyph state={active ? sortDir : 'none'} />
                       </button>
                     ) : (
                       headerText
@@ -196,27 +286,65 @@ export function DataGrid<T>({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => {
-              const href = getRowHref?.(row);
-              return (
-                <tr
-                  key={rowKey(row)}
-                  className={clsx('cc-data-grid__row', clickable && 'cc-data-grid__row--clickable')}
-                  onClick={clickable ? (e) => activateRow(row, e) : undefined}
-                  onKeyDown={rowFocusable ? (e) => onRowKeyDown(row, e) : undefined}
-                  tabIndex={rowFocusable ? 0 : undefined}
-                >
-                  {columns.map((col) => (
-                    <td key={col.id} className="cc-data-grid__cell">
-                      {href && col.id === linkColumn ? renderLink(href, col.accessor(row)) : col.accessor(row)}
+            {loading &&
+              Array.from({ length: loadingRows }, (_, i) => (
+                <tr key={`skeleton-${i}`} className="cc-data-grid__row cc-data-grid__row--skeleton" aria-hidden="true">
+                  {columns.map((col, c) => (
+                    <td key={col.id} className={cellClass(col)}>
+                      <span
+                        className="cc-data-grid__skeleton"
+                        style={{ width: `${col.shrink ? 56 : 40 + ((i * 7 + c * 13) % 45)}%` }}
+                      />
                     </td>
                   ))}
                 </tr>
-              );
-            })}
+              ))}
+            {!loading &&
+              filtered.map((row) => {
+                const href = getRowHref?.(row);
+                const key = rowKey(row);
+                const selected = selectedKeys?.includes(key);
+                return (
+                  <tr
+                    key={key}
+                    aria-selected={selectedKeys ? Boolean(selected) : undefined}
+                    className={clsx(
+                      'cc-data-grid__row',
+                      clickable && 'cc-data-grid__row--clickable',
+                      selected && 'cc-data-grid__row--selected',
+                    )}
+                    onClick={clickable ? (e) => activateRow(row, e) : undefined}
+                    onKeyDown={rowFocusable ? (e) => onRowKeyDown(row, e) : undefined}
+                    tabIndex={rowFocusable ? 0 : undefined}
+                  >
+                    {columns.map((col) => {
+                      const content =
+                        href && col.id === linkColumn ? renderLink(href, col.accessor(row)) : col.accessor(row);
+                      return (
+                        <td
+                          key={col.id}
+                          className={cellClass(col)}
+                          title={col.truncate ? col.cellTitle?.(row) : undefined}
+                        >
+                          {col.truncate ? <span className="cc-data-grid__truncate">{content}</span> : content}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
-        {filtered.length === 0 && <p className="cc-data-grid__empty">{emptyMessage}</p>}
+        {!loading && filtered.length === 0 && (
+          <div className="cc-data-grid__empty">
+            <span className="cc-data-grid__empty-plate">
+              <EmptyGlyph />
+            </span>
+            <p className="cc-data-grid__empty-title">{emptyMessage}</p>
+            {emptyDescription && <p className="cc-data-grid__empty-description">{emptyDescription}</p>}
+            {emptyAction}
+          </div>
+        )}
       </div>
     </div>
   );

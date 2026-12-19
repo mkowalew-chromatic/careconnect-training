@@ -1,5 +1,9 @@
-import type { ReactNode } from 'react';
-import { AppointmentsFilterBar, type AppointmentsFilterBarProps } from '../AppointmentsFilterBar';
+import type { CSSProperties, ReactNode } from 'react';
+import {
+  AppointmentStatusFilter,
+  AppointmentsFilterBar,
+  type AppointmentsFilterBarProps,
+} from '../AppointmentsFilterBar';
 import { DataGrid, type DataGridColumn, type DataGridRowLinkProps } from '@careconnect/design-system';
 
 export interface TrackingBoardViewProps<T extends { id: string }> {
@@ -17,7 +21,10 @@ export interface TrackingBoardViewProps<T extends { id: string }> {
   footer?: ReactNode;
 }
 
-/** Front-desk board: summary, filters that apply as they change, and one list of visits. */
+/**
+ * Front-desk board: the summary panels, the search and filter controls, then one rounded queue panel
+ * with the status chips over the list of visits. Every filter applies as it changes.
+ */
 export function TrackingBoardView<T extends { id: string }>({
   filters,
   summary,
@@ -30,20 +37,32 @@ export function TrackingBoardView<T extends { id: string }>({
   footer,
 }: TrackingBoardViewProps<T>) {
   return (
-    <div className="cc-stack">
+    <div className="cc-stack cc-board">
       {summary}
-      <AppointmentsFilterBar {...filters} />
-      {status ?? (
-        <DataGrid
-          label="Visits"
-          columns={gridColumns}
-          rows={gridRows}
-          rowKey={(r) => r.id}
-          getRowHref={getRowHref}
-          renderRowLink={renderRowLink}
-          emptyMessage={emptyMessage}
+      <AppointmentsFilterBar {...filters} hideStatus />
+      <section
+        className="cc-board__panel ehr-enter"
+        style={{ '--ehr-enter-index': 4 } as CSSProperties}
+        aria-label="Visit queue"
+      >
+        <AppointmentStatusFilter
+          activeTab={filters.activeTab}
+          onTabChange={filters.onTabChange}
+          statusTabs={filters.statusTabs}
+          note={filters.note}
         />
-      )}
+        {status ?? (
+          <DataGrid
+            label="Visits"
+            columns={gridColumns}
+            rows={gridRows}
+            rowKey={(r) => r.id}
+            getRowHref={getRowHref}
+            renderRowLink={renderRowLink}
+            emptyMessage={emptyMessage}
+          />
+        )}
+      </section>
       {footer}
     </div>
   );

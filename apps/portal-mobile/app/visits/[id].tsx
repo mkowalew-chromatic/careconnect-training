@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { api, type Appointment, type PaperworkProgress } from '@careconnect/api-client';
@@ -41,10 +41,6 @@ export default function VisitDetailRoute() {
     ]);
   };
 
-  return (
-    <>
-      <Stack.Screen options={{ title: appt?.reasonForVisit ?? 'Visit' }} />
-      <VisitDetailScreen appointment={appt} paperwork={paperwork} pending={pending} onAction={onAction} />
-    </>
-  );
+  // The page heading carries the subject; the header shows only the back chevron (root layout).
+  return <VisitDetailScreen appointment={appt} paperwork={paperwork} pending={pending} onAction={onAction} />;
 }

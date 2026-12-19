@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 import type { FormEvent, ReactNode } from 'react';
 import { Alert } from '../Alert';
+import { AreaPictogram } from '../AreaSign';
+import { CareConnectLogo } from '../Navbar';
 import { Button } from '../Button';
 import { Input, PasswordInput } from '../Input';
 import './LoginScreen.css';
@@ -8,6 +10,12 @@ import './LoginScreen.css';
 export interface LoginScreenStat {
   value: string;
   label: string;
+}
+
+export interface LoginScreenImage {
+  src: string;
+  /** Describe the scene, e.g. "A bright, quiet clinic lounge with sofas and plants". */
+  alt: string;
 }
 
 export interface LoginScreenProps {
@@ -42,17 +50,11 @@ export interface LoginScreenProps {
    * pages where the task is the point of the page.
    */
   primaryHeading?: 'headline' | 'form';
-}
-
-function CareConnectMark() {
-  return (
-    <svg className="cc-login-screen__mark" viewBox="0 0 32 32" fill="none" aria-hidden>
-      <rect x="4" y="8" width="4" height="16" rx="1" fill="currentColor" opacity="0.5" />
-      <rect x="10" y="4" width="4" height="24" rx="1" fill="currentColor" opacity="0.75" />
-      <rect x="16" y="10" width="4" height="14" rx="1" fill="currentColor" />
-      <rect x="22" y="6" width="4" height="20" rx="1" fill="currentColor" opacity="0.85" />
-    </svg>
-  );
+  /**
+   * One photograph of the clinic (a waiting room, a clinician at work), framed in a rounded panel
+   * under the headline. The design system ships no photos; apps pass their own licensed image.
+   */
+  image?: LoginScreenImage;
 }
 
 export function LoginScreen({
@@ -76,29 +78,32 @@ export function LoginScreen({
   footerNote,
   emailPlaceholder = 'you@example.com',
   passwordPlaceholder = 'Enter your password',
-  submitLabel = 'Sign In',
+  submitLabel = 'Sign in',
   className,
   logo,
   appVersion,
   designSystemVersion,
   primaryHeading = 'headline',
+  image,
 }: LoginScreenProps) {
   const HeadlineTag = primaryHeading === 'form' ? 'p' : 'h1';
   const FormTitleTag = primaryHeading === 'form' ? 'h1' : 'h2';
   const versionParts = [
     appVersion && `v${appVersion}`,
-    designSystemVersion && `Design System v${designSystemVersion}`,
+    designSystemVersion && `Design system v${designSystemVersion}`,
   ].filter(Boolean);
   return (
-    <div className={clsx('cc-login-screen', className)}>
+    <div className={clsx('cc-login-screen', image && 'cc-login-screen--with-image', className)}>
       <aside className="cc-login-screen__brand" aria-label={`${productName} overview`}>
         <div className="cc-login-screen__brand-inner">
           <header className="cc-login-screen__brand-header">
-            {logo ?? <CareConnectMark />}
-            <div>
-              <p className="cc-login-screen__product-name">{productName}</p>
-              <p className="cc-login-screen__product-label">{productLabel}</p>
-            </div>
+            {logo ?? (
+              <span className="cc-login-screen__logo" role="img" aria-label={productName}>
+                <CareConnectLogo size="lg" />
+              </span>
+            )}
+            {logo && <p className="cc-login-screen__product-name">{productName}</p>}
+            <p className="cc-login-screen__product-label">{productLabel}</p>
           </header>
 
           <div className="cc-login-screen__brand-body">
@@ -114,6 +119,12 @@ export function LoginScreen({
             <p className="cc-login-screen__description">{description}</p>
           </div>
 
+          {image && (
+            <figure className="cc-login-screen__photo">
+              <img src={image.src} alt={image.alt} />
+            </figure>
+          )}
+
           {stats && stats.length > 0 && (
             <dl className="cc-login-screen__stats">
               {stats.map((stat) => (
@@ -125,14 +136,7 @@ export function LoginScreen({
             </dl>
           )}
 
-          {complianceNote && (
-            <p className="cc-login-screen__compliance">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M12 3l8 4v5c0 5-3.5 9-8 9s-8-4-8-9V7l8-4Z" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              {complianceNote}
-            </p>
-          )}
+          {complianceNote && <p className="cc-login-screen__compliance">{complianceNote}</p>}
         </div>
       </aside>
 
@@ -170,7 +174,7 @@ export function LoginScreen({
             )}
             <Button type="submit" variant="primary" size="lg" loading={loading} className="cc-login-screen__submit">
               {submitLabel}
-              {!loading && <span aria-hidden> →</span>}
+              {!loading && <AreaPictogram area="arrow" size={18} />}
             </Button>
           </form>
 

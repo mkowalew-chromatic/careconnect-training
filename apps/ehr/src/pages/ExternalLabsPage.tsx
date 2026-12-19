@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Input,
-  PageContainer,
   Select,
   Table,
   TableBody,
@@ -15,6 +14,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import {
   LoadState,
   Section,
@@ -41,7 +41,7 @@ const MODULES: Record<OrderKind, ModuleConfig> = {
     noun: 'lab order',
     nameLabel: 'Test',
     namePlaceholder: 'HbA1c',
-    extra: { label: 'Performing lab', options: ['Quest Diagnostics', 'LabCorp'] },
+    extra: { label: 'Performing lab', options: ['Northfield Reference Lab', 'Cedar Valley Diagnostics'] },
   },
   'inhouse-labs': {
     kind: 'inhouse-labs',

@@ -15,7 +15,6 @@ import {
   Badge,
   Button,
   Card,
-  PageContainer,
   PageLoading,
   Table,
   TableBody,
@@ -25,6 +24,7 @@ import {
   TableRow,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { PatientBanner } from '../components/PatientBanner';
 import {
   AllergiesSection,
@@ -323,7 +323,7 @@ function EncounterWorkspace() {
         </p>
       ) : (
         mode === 'chart' && (
-          <Button variant="accent" onClick={openReview}>
+          <Button variant="primary" onClick={openReview}>
             Review and sign
           </Button>
         )

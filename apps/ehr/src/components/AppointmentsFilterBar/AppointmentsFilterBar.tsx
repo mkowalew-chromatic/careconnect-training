@@ -26,6 +26,25 @@ export interface AppointmentsFilterBarProps {
   statusTabs: Array<{ id: string; label: string; count?: number }>;
   /** Shown at the end of the status row, e.g. how the list is ordered. */
   note?: ReactNode;
+  /** Leave the status chips out, e.g. when the board shows them at the top of its queue panel. */
+  hideStatus?: boolean;
+}
+
+export interface AppointmentStatusFilterProps {
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+  statusTabs: Array<{ id: string; label: string; count?: number }>;
+  note?: ReactNode;
+}
+
+/** Status chips with counts (the current one in ink), and an optional note on how the list is ordered. */
+export function AppointmentStatusFilter({ activeTab, onTabChange, statusTabs, note }: AppointmentStatusFilterProps) {
+  return (
+    <div className="cc-appt-filters__status">
+      <Tabs tabs={statusTabs} activeTab={activeTab} onChange={onTabChange} variant="pills" label="Visit status" />
+      {note && <p className="cc-appt-filters__note">{note}</p>}
+    </div>
+  );
 }
 
 /** Tracking board filters. Every control applies as soon as it changes. */
@@ -48,6 +67,7 @@ export function AppointmentsFilterBar({
   onTabChange,
   statusTabs,
   note,
+  hideStatus = false,
 }: AppointmentsFilterBarProps) {
   return (
     <section className="cc-appt-filters" aria-label="Filter visits">
@@ -96,10 +116,9 @@ export function AppointmentsFilterBar({
           options={visitTypeOptions}
         />
       </div>
-      <div className="cc-appt-filters__status">
-        <Tabs tabs={statusTabs} activeTab={activeTab} onChange={onTabChange} variant="pills" label="Visit status" />
-        {note && <p className="cc-appt-filters__note">{note}</p>}
-      </div>
+      {!hideStatus && (
+        <AppointmentStatusFilter activeTab={activeTab} onTabChange={onTabChange} statusTabs={statusTabs} note={note} />
+      )}
     </section>
   );
 }
@@ -135,7 +154,7 @@ export function AppointmentsFilterBarDemo() {
       onProviderChange={setProvider}
       providerOptions={[
         { value: 'all', label: 'All providers' },
-        { value: 'chen', label: 'Dr. Sarah Chen' },
+        { value: 'chen', label: 'Dr. Maya Chen' },
       ]}
       visitType={visitType}
       onVisitTypeChange={setVisitType}

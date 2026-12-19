@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { FieldChevronIcon, FieldErrorIcon } from './FieldIcons';
 import './Input.css';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -34,6 +35,7 @@ export function Input({ label, error, hint, icon, fullWidth, className, id, ...p
       </div>
       {error && (
         <span id={messageId} className="cc-input__error">
+          <FieldErrorIcon />
           {error}
         </span>
       )}
@@ -65,21 +67,25 @@ export function Select({ label, error, options, fullWidth, className, id, ...pro
           {label}
         </label>
       )}
-      <select
-        id={selectId}
-        className={clsx('cc-input cc-select', error && 'cc-input--error', className)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...props}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      <span className="cc-select__wrap">
+        <select
+          id={selectId}
+          className={clsx('cc-input cc-select', error && 'cc-input--error', className)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          {...props}
+        >
+          {options.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <FieldChevronIcon className="cc-select__chevron" />
+      </span>
       {error && (
         <span id={errorId} className="cc-input__error">
+          <FieldErrorIcon />
           {error}
         </span>
       )}

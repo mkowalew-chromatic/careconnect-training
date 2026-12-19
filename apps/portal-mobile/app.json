@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F8FAFB"
+      "backgroundColor": "#F4F5F0"
     },
     "ios": {
       "bundleIdentifier": "com.careconnect.portal",
@@ -26,7 +26,7 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": ["expo-router", "expo-secure-store", "expo-font", "expo-splash-screen"],
     "experiments": {
       "typedRoutes": false
     }

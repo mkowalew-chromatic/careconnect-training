@@ -7,7 +7,7 @@ const ROLE_LABELS: Record<string, string> = {
   CustomerSupport: 'Customer support',
 };
 
-/** Account button in the EHR header: who is signed in, theme preference and sign out. */
+/** Account button at the end of the utility row: who is signed in, theme preference and sign out. */
 export function UserMenu({ user, onSignOut }: { user: AuthUser | null; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -46,9 +46,8 @@ export function UserMenu({ user, onSignOut }: { user: AuthUser | null; onSignOut
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        <Avatar name={name} size="sm" />
-        <span className="ehr-user-menu__name">{name}</span>
-        <span className="cc-visually-hidden">, account menu</span>
+        <Avatar name={name} size="sm" decorative />
+        <span className="cc-visually-hidden">{name}, account menu</span>
         <svg className="ehr-user-menu__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
           <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>

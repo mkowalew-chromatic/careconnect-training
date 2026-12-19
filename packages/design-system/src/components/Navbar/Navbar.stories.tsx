@@ -21,7 +21,7 @@ export const EHRNavigation: Story = {
         logo={<CareConnectLogo />}
         domain="example.com"
         items={[
-          { id: 'tracking-board', label: 'Tracking Board' },
+          { id: 'tracking-board', label: 'Tracking board' },
           { id: 'patients', label: 'Patients' },
           { id: 'admin', label: 'Admin' },
           { id: 'tasks', label: 'Tasks' },
@@ -29,7 +29,7 @@ export const EHRNavigation: Story = {
         ]}
         activeItem={active}
         onNavigate={setActive}
-        userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
+        userMenu={<Avatar name="Dr. Maya Chen" size="sm" />}
       />
     );
   },
@@ -41,13 +41,13 @@ export const Hover: Story = {
       logo={<CareConnectLogo />}
       domain="example.com"
       items={[
-        { id: 'tracking-board', label: 'Tracking Board' },
+        { id: 'tracking-board', label: 'Tracking board' },
         { id: 'patients', label: 'Patients' },
         { id: 'admin', label: 'Admin' },
       ]}
       activeItem="tracking-board"
       onNavigate={() => {}}
-      userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
+      userMenu={<Avatar name="Dr. Maya Chen" size="sm" />}
     />
   ),
   parameters: { pseudo: { hover: '.cc-navbar__link' } },
@@ -59,13 +59,13 @@ export const Active: Story = {
       logo={<CareConnectLogo />}
       domain="example.com"
       items={[
-        { id: 'tracking-board', label: 'Tracking Board' },
+        { id: 'tracking-board', label: 'Tracking board' },
         { id: 'patients', label: 'Patients' },
         { id: 'admin', label: 'Admin' },
       ]}
       activeItem="patients"
       onNavigate={() => {}}
-      userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
+      userMenu={<Avatar name="Dr. Maya Chen" size="sm" />}
     />
   ),
 };
@@ -84,7 +84,7 @@ export const Links: Story = {
       logo={<CareConnectLogo />}
       items={linkItems}
       activeItem="patients"
-      userMenu={<Avatar name="Dr. Sarah Chen" size="sm" />}
+      userMenu={<Avatar name="Dr. Maya Chen" size="sm" />}
     />
   ),
   play: async ({ canvas }) => {
@@ -98,4 +98,39 @@ export const NarrowMenu: Story = {
   ...Links,
   play: undefined,
   globals: { viewport: { value: 'mobile', isRotated: false } },
+};
+
+// The open menu: places move into a rounded floating panel under the menu pill.
+export const NarrowMenuOpen: Story = {
+  ...Links,
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }));
+    await expect(canvas.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+/** The patient portal: places with an area of care carry that area's hue dot. */
+export const PortalWithAreas: Story = {
+  render: () => (
+    <Navbar
+      logo={<CareConnectLogo />}
+      navLabel="Patient portal"
+      items={[
+        { id: 'home', label: 'Home', href: '#home' },
+        { id: 'visits', label: 'Visits', href: '#visits', area: 'frontdesk' },
+        { id: 'messages', label: 'Messages', href: '#messages', area: 'messages' },
+        { id: 'results', label: 'Results', href: '#results', area: 'labs' },
+        { id: 'medications', label: 'Medications', href: '#medications', area: 'clinical' },
+        { id: 'billing', label: 'Billing', href: '#billing', area: 'billing' },
+      ]}
+      activeItem="home"
+      userMenu={
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 500 }}>
+          <Avatar name="Alice Smith" size="sm" />
+          Alice Smith
+        </span>
+      }
+    />
+  ),
 };

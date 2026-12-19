@@ -7,7 +7,6 @@ import {
   Button,
   FileUpload,
   Modal,
-  PageContainer,
   Select,
   Table,
   TableBody,
@@ -18,6 +17,7 @@ import {
   Textarea,
   useToast,
 } from '@careconnect/design-system';
+import { PageContainer } from '../../shell/Page';
 import { useHasRole } from '../../components/RequireRole';
 import {
   LoadState,

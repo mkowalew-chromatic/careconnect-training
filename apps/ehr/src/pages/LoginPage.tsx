@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { LoginScreen, PageLoading, DESIGN_SYSTEM_VERSION } from '@careconnect/design-system';
 import { useAuth } from '../context/AuthContext';
 import { version as ehrVersion } from '../../package.json';
+// Licensed stand-in photo; provenance in clinic-lobby.jpg.json beside it.
+import clinicLobby from '../assets/photos/clinic-lobby.jpg';
 
 // Seeded demo account, prefilled in every build so the team only needs the password.
 // The password stays dev-only: deployed environments set their own SEEDED_PASSWORD.
@@ -37,8 +39,8 @@ export function LoginPage() {
       className="ehr-login"
       primaryHeading="form"
       productName="CareConnect"
-      productLabel="CLINICAL EHR"
-      headline="Staff EHR"
+      productLabel="Clinic staff EHR"
+      headline="Your clinic day, in one place."
       description="Tracking board, charts, orders, labs and billing for clinic staff."
       formTitle="Sign in to CareConnect EHR"
       formSubtitle="Use your clinic staff account."
@@ -55,6 +57,7 @@ export function LoginPage() {
       footerNote={import.meta.env.DEV ? 'Local training environment' : undefined}
       appVersion={ehrVersion}
       designSystemVersion={DESIGN_SYSTEM_VERSION}
+      image={{ src: clinicLobby, alt: 'A bright, quiet clinic lounge with sofas, plants and tall windows' }}
     />
   );
 }

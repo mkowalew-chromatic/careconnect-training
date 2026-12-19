@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type Task } from '@careconnect/api-client';
 import { FollowUpQueue, type FollowUpItem } from '../components/FollowUpQueue';
-import { Button, PageContainer, useToast } from '@careconnect/design-system';
+import { Button, useToast } from '@careconnect/design-system';
+import { PageContainer } from '../shell/Page';
 import { AddTaskDialog } from '../components/Dialogs';
 import { useAuth } from '../context/AuthContext';
 
