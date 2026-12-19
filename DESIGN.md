@@ -283,7 +283,7 @@ Softer rounded surfaces throughout, all from the radius scale: 6px for focus rin
 
 The "Pulse C": a white C that opens into a mint heartbeat, on a rounded evergreen tile, beside the "CareConnect" wordmark in Figtree semibold, sentence case. Drawn on a 48-unit grid (`CareConnectLogo` on web, `Logo` / `LogoMark` on native).
 
-- **Full mark (28px and up):** tile radius 12, C stroke 4.4, a two-peak pulse at 3.4. Used for headers, the login panel, app icons and the apple-touch icon.
+- **Full mark (above 24px):** tile radius 12, C stroke 4.4, a two-peak pulse at 3.4. Used for headers (including the 26pt mobile app header), the login panel, app icons and the apple-touch icon.
 - **Small mark (24px and below):** tile radius 11, C stroke 6, a single-peak pulse at 5. Used for favicons, tabs and tiny avatars. Both components switch automatically at 24px (web `sm` is 24px; native `LogoMark size <= 24`).
 - **Colours:** tile evergreen `#0E4D3C`, C white, pulse mint `#7FE0B4`. The tile stays evergreen in the dark theme (where `--cc-primary` lightens) and gains a faint white hairline on dark or evergreen grounds so its edge still reads. The mint has no light-theme token; it matches the dark theme's `--cc-primary-text`.
 - **Clear space:** 25% of the tile on every side (12px around a 48px tile). **Minimum size:** 16px.
