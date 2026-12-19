@@ -6,6 +6,7 @@ import { execute, queryCount, queryAll } from './helpers.js';
 import { seedParityDefaults } from './parity-migrate.js';
 import { SEEDED_PATIENT_COUNT, ensureDemoPatientWorkflows } from './demo-patient-data.js';
 import { seededPassword } from './seeded-password.js';
+import { backfillPatientMrns } from '../services/mrn.js';
 
 export function seedDatabase() {
   initDb();
@@ -110,6 +111,7 @@ export function seedDatabase() {
       JSON.stringify({ line: `${100 + i * 10} Main St`, city: 'Springfield', state: 'IL', zip: '62701' }),
     );
   }
+  backfillPatientMrns();
 
   execute(
     'INSERT INTO insurance_payers (id, name, payer_id) VALUES (?, ?, ?)',

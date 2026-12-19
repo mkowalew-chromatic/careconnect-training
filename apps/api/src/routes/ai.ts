@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
+import { editableEncounter } from './encounters.js';
 
 export const aiRouter = Router();
 aiRouter.use(authRequired);
@@ -60,6 +61,7 @@ aiRouter.post('/:sessionId/apply', (req, res) => {
     res.status(404).json({ error: 'Not found' });
     return;
   }
+  if (!editableEncounter(String(session.encounter_id), res)) return;
   execute(
     'UPDATE encounters SET hpi = COALESCE(?, hpi), assessment = COALESCE(?, assessment), plan = COALESCE(?, plan) WHERE id = ?',
     String(session.generated_hpi ?? ''),

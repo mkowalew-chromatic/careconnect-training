@@ -29,3 +29,28 @@ export const ActiveEncounter: Story = {
     ),
   },
 };
+
+export const WithAllergyBand: Story = {
+  args: {
+    ...ActiveEncounter.args,
+    headingLevel: 'h1',
+    alerts: [],
+    statusLabel: 'Note in progress',
+    details: <span>Visit reason: sore throat and fever for 3 days</span>,
+    allergies: {
+      status: 'recorded',
+      entries: [
+        { substance: 'Penicillin', reaction: 'Hives', severity: 'severe' },
+        { substance: 'Latex', severity: 'mild' },
+      ],
+    },
+  },
+};
+
+export const NoKnownDrugAllergies: Story = {
+  args: { ...ActiveEncounter.args, alerts: [], allergies: { status: 'nkda', entries: [] } },
+};
+
+export const AllergiesNotRecorded: Story = {
+  args: { ...ActiveEncounter.args, alerts: [], allergies: { status: 'unrecorded', entries: [] } },
+};

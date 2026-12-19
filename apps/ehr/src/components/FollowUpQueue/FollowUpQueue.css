@@ -45,5 +45,24 @@
   color: var(--cc-text);
 }
 .cc-follow-up-queue .cc-data-grid__toolbar .cc-input__container {
-  max-width: calc(var(--cc-space-12) * 4);
+  max-width: 320px;
+}
+.cc-follow-up-queue__patient span {
+  color: var(--cc-text-secondary);
+  font-size: var(--cc-text-sm);
+}
+.cc-follow-up-queue__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--cc-space-3);
+  border-radius: var(--cc-radius-md);
+  color: var(--cc-primary-text);
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cc-follow-up-queue__open:hover {
+  background: var(--cc-primary-subtle);
 }

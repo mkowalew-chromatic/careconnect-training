@@ -15,3 +15,19 @@ export const VisitFlow: Story = {
     ],
   },
 };
+
+// Given oldest first with machine-readable times, the timeline still shows the newest event first as "Latest".
+export const OrdersByTime: Story = {
+  args: {
+    events: [
+      {
+        id: 'a',
+        time: 'Oct 2, 9:00 AM',
+        dateTime: '2026-10-02T14:00:00Z',
+        title: 'Annual physical',
+        variant: 'clinical',
+      },
+      { id: 'b', time: 'Nov 14, 10:30 AM', dateTime: '2026-11-14T16:30:00Z', title: 'Follow-up', variant: 'clinical' },
+    ],
+  },
+};

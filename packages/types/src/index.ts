@@ -1,5 +1,6 @@
 export * from './questionnaires.js';
 export * from './auth.js';
+export * from './clinical.js';
 
 export type AppointmentStatus = 'prebooked' | 'in-office' | 'completed' | 'cancelled';
 
@@ -9,6 +10,8 @@ export type Gender = 'male' | 'female' | 'other' | 'unknown';
 
 export interface Patient {
   id: string;
+  /** Medical record number, e.g. "CC-000123". */
+  mrn?: string;
   firstName: string;
   lastName: string;
   dateOfBirth: string;
@@ -46,6 +49,9 @@ export interface VitalSigns {
   oxygenSaturation?: number;
   weight?: number;
   height?: number;
+  painScore?: number;
+  recordedAt?: string;
+  recordedByName?: string;
 }
 
 export interface Encounter {

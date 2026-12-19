@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
+import { parseAllergies } from '../routes/encounters.js';
 
 export function assignPaperworkToAppointment(appointmentId: string) {
   const questionnaires = queryAll('SELECT id FROM questionnaires WHERE active = 1');
@@ -49,13 +50,23 @@ export function harvestPaperworkAnswers(
   }
 
   if (questionnaireSlug === 'medical-history') {
-    const allergies = parseList(String(answers.allergies ?? ''));
+    const reported = parseList(String(answers.allergies ?? ''));
     const medications = parseList(String(answers.medications ?? ''));
-    const encounter = queryOne('SELECT id FROM encounters WHERE appointment_id = ?', appointmentId);
-    if (encounter) {
+    const encounter = queryOne(
+      'SELECT id, status, allergies_json FROM encounters WHERE appointment_id = ?',
+      appointmentId,
+    );
+    // A signed note is a legal record: patient paperwork never rewrites it.
+    if (encounter && encounter.status !== 'signed') {
+      // Merge patient-reported allergies into the structured list instead of replacing it,
+      // so reactions, severities and staff-entered allergies survive.
+      const current = parseAllergies(encounter.allergies_json);
+      const known = new Set(current.entries.map((e) => e.substance.trim().toLowerCase()));
+      const added = reported.filter((substance) => !known.has(substance.trim().toLowerCase()));
+      const entries = [...current.entries, ...added.map((substance) => ({ substance }))];
       execute(
         'UPDATE encounters SET allergies_json = ?, medications_json = ? WHERE id = ?',
-        JSON.stringify(allergies),
+        JSON.stringify({ nkda: entries.length === 0 && current.nkda, entries }),
         JSON.stringify(medications),
         String(encounter.id),
       );

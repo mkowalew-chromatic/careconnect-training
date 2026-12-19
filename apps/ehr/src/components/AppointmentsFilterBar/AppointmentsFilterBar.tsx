@@ -1,88 +1,154 @@
-import { useState } from 'react';
-import { Button } from '@careconnect/design-system';
-import { DateRangePicker, type DateRange } from '@careconnect/design-system';
-import { Input } from '@careconnect/design-system';
-import { Select } from '@careconnect/design-system';
-import { Tabs } from '@careconnect/design-system';
+import { useState, type ReactNode } from 'react';
+import { Button, DatePicker, Input, Select, Tabs } from '@careconnect/design-system';
 import './AppointmentsFilterBar.css';
 
+type Option = { value: string; label: string };
+
 export interface AppointmentsFilterBarProps {
-  dateRange: DateRange;
-  onDateRangeChange: (range: DateRange) => void;
+  /** Day shown, YYYY-MM-DD; an empty string shows every date. */
+  date: string;
+  onDateChange: (date: string) => void;
+  /** Local calendar date the "Today" shortcut jumps to. */
+  today: string;
   location: string;
   onLocationChange: (location: string) => void;
+  locationOptions: Option[];
+  provider: string;
+  onProviderChange: (provider: string) => void;
+  providerOptions: Option[];
+  visitType: string;
+  onVisitTypeChange: (visitType: string) => void;
+  visitTypeOptions: Option[];
   search: string;
   onSearchChange: (search: string) => void;
   activeTab: string;
   onTabChange: (tab: string) => void;
-  onApply?: () => void;
-  statusTabs?: Array<{ id: string; label: string; count?: number }>;
-  locationOptions?: Array<{ value: string; label: string }>;
+  statusTabs: Array<{ id: string; label: string; count?: number }>;
+  /** Shown at the end of the status row, e.g. how the list is ordered. */
+  note?: ReactNode;
 }
 
-const DEFAULT_STATUS_TABS = [
+/** Tracking board filters. Every control applies as soon as it changes. */
+export function AppointmentsFilterBar({
+  date,
+  onDateChange,
+  today,
+  location,
+  onLocationChange,
+  locationOptions,
+  provider,
+  onProviderChange,
+  providerOptions,
+  visitType,
+  onVisitTypeChange,
+  visitTypeOptions,
+  search,
+  onSearchChange,
+  activeTab,
+  onTabChange,
+  statusTabs,
+  note,
+}: AppointmentsFilterBarProps) {
+  return (
+    <section className="cc-appt-filters" aria-label="Filter visits">
+      <div className="cc-appt-filters__row">
+        <div className="cc-appt-filters__search">
+          <Input
+            id="board-search"
+            type="search"
+            label="Search patients"
+            placeholder="Name, MRN, phone or date of birth"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            fullWidth
+          />
+        </div>
+        <div className="cc-appt-filters__date">
+          <DatePicker id="board-date" label="Date" value={date} onChange={(e) => onDateChange(e.target.value)} />
+          <div className="cc-appt-filters__date-actions">
+            <Button size="sm" variant="ghost" disabled={date === today} onClick={() => onDateChange(today)}>
+              Today
+            </Button>
+            <Button size="sm" variant="ghost" disabled={date === ''} onClick={() => onDateChange('')}>
+              All dates
+            </Button>
+          </div>
+        </div>
+        <Select
+          id="board-location"
+          label="Location"
+          value={location}
+          onChange={(e) => onLocationChange(e.target.value)}
+          options={locationOptions}
+        />
+        <Select
+          id="board-provider"
+          label="Provider"
+          value={provider}
+          onChange={(e) => onProviderChange(e.target.value)}
+          options={providerOptions}
+        />
+        <Select
+          id="board-visit-type"
+          label="Visit type"
+          value={visitType}
+          onChange={(e) => onVisitTypeChange(e.target.value)}
+          options={visitTypeOptions}
+        />
+      </div>
+      <div className="cc-appt-filters__status">
+        <Tabs tabs={statusTabs} activeTab={activeTab} onChange={onTabChange} variant="pills" label="Visit status" />
+        {note && <p className="cc-appt-filters__note">{note}</p>}
+      </div>
+    </section>
+  );
+}
+
+const DEMO_STATUS_TABS = [
   { id: 'all', label: 'All', count: 42 },
   { id: 'in-office', label: 'In office', count: 14 },
   { id: 'prebooked', label: 'Prebooked', count: 18 },
   { id: 'completed', label: 'Completed', count: 10 },
 ];
 
-export function AppointmentsFilterBar({
-  dateRange,
-  onDateRangeChange,
-  location,
-  onLocationChange,
-  search,
-  onSearchChange,
-  activeTab,
-  onTabChange,
-  onApply,
-  statusTabs = DEFAULT_STATUS_TABS,
-  locationOptions = [
-    { value: 'main', label: 'Main Clinic' },
-    { value: 'west', label: 'Urgent Care West' },
-    { value: 'telemed', label: 'Telemed Hub' },
-  ],
-}: AppointmentsFilterBarProps) {
-  return (
-    <div className="cc-appt-filters">
-      <div className="cc-appt-filters__row">
-        <DateRangePicker label="Date range" value={dateRange} onChange={onDateRangeChange} />
-        <Select
-          label="Location"
-          value={location}
-          onChange={(e) => onLocationChange(e.target.value)}
-          options={locationOptions}
-        />
-        <Input
-          label="Search patients"
-          placeholder="Name, MRN, phone…"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          fullWidth
-        />
-        <Button onClick={onApply}>Apply filters</Button>
-      </div>
-      <Tabs tabs={statusTabs} activeTab={activeTab} onChange={onTabChange} variant="pills" />
-    </div>
-  );
-}
-
 export function AppointmentsFilterBarDemo() {
-  const [dateRange, setDateRange] = useState({ from: '2026-08-18', to: '2026-08-21' });
+  const [date, setDate] = useState('2026-08-18');
   const [location, setLocation] = useState('main');
+  const [provider, setProvider] = useState('all');
+  const [visitType, setVisitType] = useState('all');
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('all');
   return (
     <AppointmentsFilterBar
-      dateRange={dateRange}
-      onDateRangeChange={setDateRange}
+      date={date}
+      onDateChange={setDate}
+      today="2026-08-18"
       location={location}
       onLocationChange={setLocation}
+      locationOptions={[
+        { value: 'all', label: 'All locations' },
+        { value: 'main', label: 'Main Clinic' },
+        { value: 'west', label: 'Urgent Care West' },
+        { value: 'telemed', label: 'Telemed Hub' },
+      ]}
+      provider={provider}
+      onProviderChange={setProvider}
+      providerOptions={[
+        { value: 'all', label: 'All providers' },
+        { value: 'chen', label: 'Dr. Sarah Chen' },
+      ]}
+      visitType={visitType}
+      onVisitTypeChange={setVisitType}
+      visitTypeOptions={[
+        { value: 'all', label: 'All visit types' },
+        { value: 'Follow-up', label: 'Follow-up' },
+      ]}
       search={search}
       onSearchChange={setSearch}
       activeTab={tab}
       onTabChange={setTab}
+      statusTabs={DEMO_STATUS_TABS}
+      note="Checked-in patients are listed longest wait first."
     />
   );
 }

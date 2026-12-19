@@ -1,0 +1,692 @@
+/* Front desk and patient chart: tracking board, walk-in, visit details, patients, chart pages. */
+
+/* ---------- Shared ---------- */
+.cc-frontdesk__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-2);
+  justify-content: flex-end;
+}
+
+.cc-frontdesk__alert-actions,
+.cc-frontdesk__form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-3);
+}
+
+.cc-frontdesk__text-link,
+.cc-frontdesk__link-button {
+  color: var(--cc-primary-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cc-frontdesk__link-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.cc-frontdesk__text-link:focus-visible,
+.cc-frontdesk__link-button:focus-visible {
+  outline: 2px solid var(--cc-primary);
+  outline-offset: 2px;
+  border-radius: var(--cc-radius-sm);
+}
+
+.cc-frontdesk__hint {
+  margin: 0;
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+}
+
+.cc-frontdesk__section-title {
+  margin: 0;
+  font-size: var(--cc-text-lg);
+  font-weight: 600;
+  color: var(--cc-text);
+}
+
+.cc-frontdesk__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-4);
+}
+
+.cc-frontdesk__form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--cc-space-4);
+  align-items: start;
+}
+
+.cc-frontdesk__form-row > * {
+  min-width: 0;
+}
+
+.cc-frontdesk__page-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-6);
+  max-width: 760px;
+}
+
+.cc-frontdesk__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-4);
+  padding: var(--cc-space-5);
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-lg);
+}
+
+.cc-frontdesk__matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-2);
+  padding: var(--cc-space-4);
+  background: var(--cc-warning-subtle);
+  border: 1px solid var(--cc-warning);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-frontdesk__matches .cc-frontdesk__hint {
+  color: var(--cc-warning-text);
+}
+
+.cc-frontdesk__matches-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--cc-warning-text);
+}
+
+.cc-frontdesk__selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-4);
+  padding: var(--cc-space-3) var(--cc-space-4);
+  background: var(--cc-primary-subtle);
+  border: 1px solid var(--cc-primary);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-frontdesk__selected-name {
+  margin: 0;
+  font-weight: 600;
+  color: var(--cc-text);
+}
+
+/* ---------- Tracking board ---------- */
+.cc-board__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-2) var(--cc-space-4);
+}
+
+.cc-board__summary-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cc-space-2);
+  margin: 0;
+  color: var(--cc-text);
+}
+
+.cc-board__summary-line a {
+  color: var(--cc-primary-text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.cc-board__summary-label {
+  font-weight: 700;
+  margin-right: var(--cc-space-1);
+}
+
+.cc-board__stale {
+  margin: 0;
+  font-size: var(--cc-text-sm);
+  color: var(--cc-warning-text);
+}
+
+.cc-board__patient,
+.cc-board__two-line {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-board__patient-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  font-weight: 600;
+}
+
+.cc-board__patient-meta,
+.cc-board__sub {
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-board__num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cc-board__next {
+  padding: 0 6px;
+  border-radius: var(--cc-radius-full);
+  background: var(--cc-primary);
+  color: var(--cc-text-inverse);
+  font-size: var(--cc-text-xs);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* Wait time: the level is written out, color only reinforces it. */
+.cc-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-1);
+  width: fit-content;
+  padding: 1px 6px;
+  border-radius: var(--cc-radius-sm);
+  font-size: var(--cc-text-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-wait__time {
+  font-weight: 700;
+}
+
+.cc-wait--ok {
+  background: var(--cc-success-subtle);
+  color: var(--cc-success-text);
+}
+
+.cc-wait--watch {
+  background: var(--cc-warning-subtle);
+  color: var(--cc-warning-text);
+}
+
+.cc-wait--long {
+  background: var(--cc-error-subtle);
+  color: var(--cc-error-text);
+}
+
+/* Undo bar: confirmation with a reversible action, bottom center. */
+.cc-undo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--cc-space-6);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-3);
+  max-width: min(560px, calc(100vw - 32px));
+  padding: var(--cc-space-2) var(--cc-space-2) var(--cc-space-2) var(--cc-space-4);
+  background: var(--cc-text);
+  color: var(--cc-text-inverse);
+  border-radius: var(--cc-radius-md);
+  box-shadow: var(--cc-shadow-lg);
+  transform: translateX(-50%);
+  animation: cc-undo-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cc-undo-bar__message {
+  font-size: var(--cc-text-sm);
+}
+
+.cc-undo-bar__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--cc-radius-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+.cc-undo-bar__dismiss:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.cc-undo-bar__dismiss:focus-visible {
+  outline: 2px solid var(--cc-text-inverse);
+  outline-offset: 1px;
+}
+
+@keyframes cc-undo-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-undo-bar {
+    animation: none;
+  }
+}
+
+/* ---------- Patient match list and picker ---------- */
+.cc-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-match-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-space-3);
+  padding: var(--cc-space-2) var(--cc-space-3);
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-match-list__item[data-selected] {
+  border-color: var(--cc-primary);
+}
+
+.cc-match-list__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cc-match-list__name {
+  font-weight: 600;
+  color: var(--cc-text);
+}
+
+.cc-match-list__meta {
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-match-list__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-3);
+  flex-shrink: 0;
+}
+
+.cc-picker {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-picker__option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--cc-space-3);
+  padding: var(--cc-space-2) var(--cc-space-3);
+  border-bottom: 1px solid var(--cc-border);
+  cursor: pointer;
+}
+
+.cc-picker__option:last-child {
+  border-bottom: 0;
+}
+
+.cc-picker__option:hover,
+.cc-picker__option[data-selected] {
+  background: var(--cc-primary-subtle);
+}
+
+.cc-picker__option input {
+  accent-color: var(--cc-primary);
+}
+
+.cc-picker__name {
+  font-weight: 600;
+}
+
+.cc-picker__meta {
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Visit details ---------- */
+.cc-visit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-5);
+  max-width: 960px;
+}
+
+.cc-visit__header {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-4);
+}
+
+.cc-visit__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-visit__name {
+  margin: 0;
+  font-size: var(--cc-text-xl);
+  font-weight: 700;
+}
+
+.cc-visit__name a {
+  color: var(--cc-text);
+  text-decoration: none;
+}
+
+.cc-visit__name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cc-visit__meta {
+  margin: 0;
+  color: var(--cc-text-secondary);
+  font-size: var(--cc-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-visit__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-3);
+}
+
+.cc-visit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-2);
+}
+
+.cc-visit__actions .cc-visit__cancel {
+  margin-left: auto;
+  color: var(--cc-error-text);
+}
+
+.cc-visit__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-4);
+  padding: var(--cc-space-5);
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-lg);
+}
+
+.cc-visit__arrived {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  flex-wrap: wrap;
+}
+
+/* Definition list: label above value, two columns on desktop. */
+.cc-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--cc-space-4) var(--cc-space-6);
+  margin: 0;
+}
+
+.cc-dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-dl dt {
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+}
+
+.cc-dl dd {
+  margin: 0;
+  color: var(--cc-text);
+  overflow-wrap: anywhere;
+}
+
+.cc-dl a {
+  color: var(--cc-primary-text);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Patients list ---------- */
+.cc-patients__toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--cc-space-4);
+  max-width: 640px;
+}
+
+.cc-patients__toolbar > :first-child {
+  flex: 1;
+}
+
+.cc-patients__toolbar .cc-frontdesk__hint {
+  padding-bottom: var(--cc-space-2);
+  white-space: nowrap;
+}
+
+.cc-patients__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  font-weight: 600;
+}
+
+/* ---------- Patient chart ---------- */
+.cc-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-5);
+}
+
+.cc-chart__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-2);
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+}
+
+.cc-chart__crumbs a {
+  color: var(--cc-primary-text);
+  text-underline-offset: 3px;
+}
+
+.cc-chart__crumbs [aria-current] {
+  color: var(--cc-text);
+}
+
+.cc-chart__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cc-space-4);
+}
+
+.cc-chart__identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-1);
+  min-width: 0;
+}
+
+.cc-chart__name {
+  margin: 0;
+  font-size: var(--cc-text-2xl);
+  font-weight: 700;
+  color: var(--cc-text);
+}
+
+.cc-chart__meta {
+  margin: 0;
+  color: var(--cc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-chart__today {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+  margin: var(--cc-space-1) 0 0;
+  font-size: var(--cc-text-sm);
+}
+
+.cc-chart__today a {
+  color: var(--cc-primary-text);
+  text-underline-offset: 3px;
+}
+
+.cc-chart__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-2);
+}
+
+.cc-chart__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-1);
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-chart__nav-link {
+  padding: var(--cc-space-2) var(--cc-space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--cc-text-secondary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cc-chart__nav-link:hover {
+  color: var(--cc-text);
+}
+
+.cc-chart__nav-link.active {
+  color: var(--cc-primary-text);
+  border-bottom-color: var(--cc-primary);
+  font-weight: 600;
+}
+
+.cc-chart__nav-link:focus-visible {
+  outline: 2px solid var(--cc-primary);
+  outline-offset: -2px;
+  border-radius: var(--cc-radius-sm);
+}
+
+/* Clinical summary: five facts in one band. */
+.cc-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--cc-bg-elevated);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-lg);
+}
+
+.cc-summary__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-2);
+  padding: var(--cc-space-4);
+  border-left: 1px solid var(--cc-border);
+  min-width: 0;
+}
+
+.cc-summary__block:first-child {
+  border-left: 0;
+}
+
+.cc-summary__title {
+  margin: 0;
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  color: var(--cc-text-secondary);
+}
+
+.cc-summary__empty {
+  margin: 0;
+  color: var(--cc-text-secondary);
+}
+
+.cc-summary__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-summary__list--plain {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cc-summary__sub {
+  color: var(--cc-text-secondary);
+  font-size: var(--cc-text-sm);
+}
+
+.cc-summary__upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.cc-summary__upcoming a {
+  color: var(--cc-primary-text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1200px) {
+  .cc-summary {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .cc-summary__block {
+    border-left: 0;
+    border-top: 1px solid var(--cc-border);
+  }
+}

@@ -133,8 +133,8 @@ export function AppLayout() {
   const emptyMessage = patientSearch.error
     ? 'Patients could not be loaded. Check the connection and try again.'
     : patientSearch.query.trim()
-      ? 'No patient or page matches. Search by patient name or email.'
-      : 'Type a patient name or email.';
+      ? 'No patient or page matches. Search by name, date of birth, MRN or phone.'
+      : 'Type a patient name, date of birth, MRN or phone number.';
 
   return (
     <div className="ehr-shell">
@@ -180,7 +180,7 @@ export function AppLayout() {
         onClose={() => setPaletteOpen(false)}
         items={commandItems}
         label="Search patients and pages"
-        placeholder="Search patients by name or email…"
+        placeholder="Search patients by name, DOB, MRN or phone…"
         onQueryChange={patientSearch.setQuery}
         shouldFilter={false}
         loading={patientSearch.loading}

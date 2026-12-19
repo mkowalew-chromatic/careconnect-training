@@ -1,16 +1,54 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired } from '../middleware/auth.js';
+import { editableEncounter } from './encounters.js';
 
 export const clinicalExtendedRouter = Router();
 clinicalExtendedRouter.use(authRequired);
 
 clinicalExtendedRouter.put('/encounters/:id/extended-chart', (req, res) => {
   const id = String(req.params.id);
+  if (!editableEncounter(id, res)) return;
   execute('UPDATE encounters SET extended_chart_json = ? WHERE id = ?', JSON.stringify(req.body), id);
   const row = queryOne('SELECT extended_chart_json FROM encounters WHERE id = ?', id);
   res.json(row?.extended_chart_json ? JSON.parse(String(row.extended_chart_json)) : {});
+});
+
+const EXTENDED_CHART_KEYS = [
+  'ros',
+  'exam',
+  'conditions',
+  'surgicalHistory',
+  'hospitalization',
+  'screening',
+  'procedures',
+  'immunizations',
+  'inhouseMedications',
+  'nursingOrders',
+] as const;
+const extendedChartPatch = z
+  .object(Object.fromEntries(EXTENDED_CHART_KEYS.map((k) => [k, z.string().max(20000).optional()])))
+  .strict();
+
+/** Merges only the sections sent, so saving one section never overwrites another. */
+clinicalExtendedRouter.patch('/encounters/:id/extended-chart', (req, res) => {
+  const id = String(req.params.id);
+  const parsed = extendedChartPatch.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Unknown or invalid chart section.' });
+    return;
+  }
+  const row = editableEncounter(id, res);
+  if (!row) return;
+  const current = row.extended_chart_json
+    ? (JSON.parse(String(row.extended_chart_json)) as Record<string, string>)
+    : {};
+  const merged = { ...current };
+  for (const [key, value] of Object.entries(parsed.data)) if (value !== undefined) merged[key] = value;
+  execute('UPDATE encounters SET extended_chart_json = ? WHERE id = ?', JSON.stringify(merged), id);
+  res.json(merged);
 });
 
 clinicalExtendedRouter.get('/encounters/:id/extended-chart', (req, res) => {
@@ -20,6 +58,38 @@ clinicalExtendedRouter.get('/encounters/:id/extended-chart', (req, res) => {
 
 function orderRoutes(table: string, nameField: string): Router {
   const router = Router();
+  /** Every order of this kind with its patient, newest first, for the orders worklist. */
+  router.get('/', (_req, res) => {
+    res.json(
+      queryAll(
+        `SELECT o.*, p.id AS patient_id, p.first_name, p.last_name, p.mrn, a.scheduled_time
+         FROM ${table} o JOIN encounters e ON e.id = o.encounter_id JOIN patients p ON p.id = e.patient_id
+         LEFT JOIN appointments a ON a.id = e.appointment_id ORDER BY o.ordered_at DESC LIMIT 500`,
+      ).map((r) => ({
+        ...mapOrder(r, table, nameField),
+        patientId: r.patient_id,
+        patientName: `${r.first_name} ${r.last_name}`,
+        patientMrn: r.mrn ?? null,
+        visitDate: r.scheduled_time ?? null,
+      })),
+    );
+  });
+  /** Encounters still open for orders, so staff pick a visit instead of typing its ID. */
+  router.get('/open-encounters', (_req, res) => {
+    res.json(
+      queryAll(
+        `SELECT e.id, e.status, p.first_name, p.last_name, p.mrn, a.scheduled_time FROM encounters e
+         JOIN patients p ON p.id = e.patient_id LEFT JOIN appointments a ON a.id = e.appointment_id
+         WHERE e.status != 'signed' ORDER BY a.scheduled_time DESC LIMIT 100`,
+      ).map((r) => ({
+        id: r.id,
+        patientName: `${r.first_name} ${r.last_name}`,
+        patientMrn: r.mrn ?? null,
+        visitDate: r.scheduled_time ?? null,
+        status: r.status,
+      })),
+    );
+  });
   router.get('/encounter/:encounterId', (req, res) => {
     res.json(
       queryAll(
@@ -32,6 +102,15 @@ function orderRoutes(table: string, nameField: string): Router {
     const id = uuid();
     const encId = String(req.params.encounterId);
     const body = req.body as Record<string, string>;
+    const orderName = String(body.testName ?? body.studyName ?? '').trim();
+    if (!orderName) {
+      res.status(400).json({ error: 'Enter what to order.' });
+      return;
+    }
+    if (!queryOne('SELECT id FROM encounters WHERE id = ?', encId)) {
+      res.status(404).json({ error: 'Encounter not found' });
+      return;
+    }
     if (table === 'external_lab_orders') {
       execute(
         `INSERT INTO ${table} (id, encounter_id, test_name, lab_name) VALUES (?, ?, ?, ?)`,

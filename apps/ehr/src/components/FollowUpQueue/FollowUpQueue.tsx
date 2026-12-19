@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Alert } from '@careconnect/design-system';
 import { Badge } from '@careconnect/design-system';
 import { Button } from '@careconnect/design-system';
@@ -31,10 +31,15 @@ export interface FollowUpQueueProps {
   loadError?: string;
   onRetry?: () => void;
   onComplete: (id: string) => Promise<void>;
-  onOpenPatient: (patientId: string) => void;
+  /** Fallback when `getTarget` is not given: tasks linked to a patient get an "Open patient" button. */
+  onOpenPatient?: (patientId: string) => void;
+  /** Where a task's work happens, e.g. the encounter to sign. Tasks without a target show no open action. */
+  getTarget?: (item: FollowUpItem) => { href: string; label: string } | null;
+  /** Renders target links with the app router. Defaults to `<a>`. */
+  renderLink?: (props: { href: string; className: string; children: ReactNode }) => ReactNode;
 }
 
-/** Patient follow-ups ordered by due date, with explicit ownership and retryable actions. */
+/** Tasks ordered by due date, with explicit ownership, a link to where the work happens, and retryable actions. */
 export function FollowUpQueue({
   items,
   today,
@@ -45,6 +50,8 @@ export function FollowUpQueue({
   onRetry,
   onComplete,
   onOpenPatient,
+  getTarget,
+  renderLink,
 }: FollowUpQueueProps) {
   const name = useId();
   const [view, setView] = useState<string>(initialView);
@@ -76,14 +83,14 @@ export function FollowUpQueue({
   const columns: DataGridColumn<FollowUpItem>[] = [
     {
       id: 'patient',
-      header: 'Patient and follow-up',
+      header: 'Task',
       accessor: (item) => (
         <div className="cc-follow-up-queue__patient">
-          <strong>{item.patientName ?? 'No patient linked'}</strong>
-          <span>{item.title}</span>
+          <strong>{item.title}</strong>
+          <span>{item.patientName ?? 'No patient linked'}</span>
         </div>
       ),
-      sortValue: (item) => item.patientName ?? '',
+      sortValue: (item) => item.title.toLowerCase(),
     },
     {
       id: 'due',
@@ -109,29 +116,48 @@ export function FollowUpQueue({
     {
       id: 'actions',
       header: 'Actions',
-      accessor: (item) => (
-        <div className="cc-follow-up-queue__actions">
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={!item.patientId}
-            onClick={() => item.patientId && onOpenPatient(item.patientId)}
-          >
-            Open patient
-          </Button>
-          <Button size="sm" variant="secondary" loading={pending.includes(item.id)} onClick={() => complete(item)}>
-            Complete follow-up
-          </Button>
-        </div>
-      ),
+      hideHeader: true,
+      accessor: (item) => {
+        const target = getTarget ? getTarget(item) : null;
+        const linkProps = target && {
+          href: target.href,
+          className: 'cc-follow-up-queue__open',
+          children: (
+            <>
+              {target.label}
+              <span className="cc-visually-hidden">: {item.title}</span>
+            </>
+          ),
+        };
+        return (
+          <div className="cc-follow-up-queue__actions">
+            {linkProps &&
+              (renderLink ? (
+                renderLink(linkProps)
+              ) : (
+                <a href={linkProps.href} className={linkProps.className}>
+                  {linkProps.children}
+                </a>
+              ))}
+            {!getTarget && item.patientId && onOpenPatient && (
+              <Button size="sm" variant="ghost" onClick={() => onOpenPatient(item.patientId!)}>
+                Open patient
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" loading={pending.includes(item.id)} onClick={() => complete(item)}>
+              Complete task
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
   return (
-    <section className="cc-follow-up-queue" aria-label="Patient follow-up queue">
+    <section className="cc-follow-up-queue" aria-label="Task queue">
       <header className="cc-follow-up-queue__header">
         <div>
-          <h2>{view === 'mine' ? 'My follow-ups' : 'Team handoff'}</h2>
+          <h2>{view === 'mine' ? 'My tasks' : 'Team tasks'}</h2>
           <p>See what is due and who owns the next step.</p>
         </div>
         <p className="cc-follow-up-queue__summary">
@@ -141,7 +167,7 @@ export function FollowUpQueue({
       </header>
       <RadioGroup
         name={name}
-        label="Show follow-ups"
+        label="Show tasks"
         layout="horizontal"
         value={view}
         onChange={(event) => setView(event.target.value)}
@@ -169,7 +195,7 @@ export function FollowUpQueue({
       {failure && (
         <Alert
           variant="error"
-          title="Follow-up was not completed"
+          title="Task was not completed"
           action={
             <Button
               size="sm"
@@ -187,16 +213,18 @@ export function FollowUpQueue({
         </Alert>
       )}
       {loading && items.length === 0 ? (
-        <p role="status">Loading follow-ups…</p>
+        <p role="status">Loading tasks…</p>
       ) : loadError && items.length === 0 ? (
-        <p role="status">Follow-ups are unavailable until the queue refreshes.</p>
+        <p role="status">Tasks are unavailable until the queue refreshes.</p>
       ) : (
         <DataGrid
           rows={rows}
           rowKey={(item) => item.id}
           columns={columns}
-          emptyMessage={view === 'mine' ? 'No open follow-ups assigned to you.' : 'No open follow-ups in this view.'}
-          searchPlaceholder="Search patients or follow-ups…"
+          emptyMessage={view === 'mine' ? 'No open tasks assigned to you.' : 'No open tasks in this view.'}
+          searchPlaceholder="Search tasks…"
+          searchLabel="Search tasks"
+          countLabel={['task', 'tasks']}
           searchFilter={(item, query) =>
             `${item.patientName ?? ''} ${item.title} ${item.assigneeName ?? ''}`.toLowerCase().includes(query)
           }
