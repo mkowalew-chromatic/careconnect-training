@@ -1,3 +1,18 @@
+/*
+ * Portal-scoped text colours. The shared tokens --cc-text-secondary (#7D8899, 3.6:1) and
+ * --cc-text-muted (#8B95A5, 3.0:1) fail WCAG AA on white. They are corrected here, for patient
+ * pages only, so the design-system defaults and the staff EHR stay unchanged until the tokens
+ * themselves are revised. Each value passes 4.5:1 on every portal surface (white, bg, bg-muted
+ * and the subtle status tints).
+ */
+:root:not([data-theme='dark']) .portal-layout,
+:root:not([data-theme='dark']) .portal-login {
+  --cc-text-secondary: #5b6676;
+  --cc-text-muted: #636e7e;
+  --cc-success-text: #20776c;
+  --cc-warning-text: #8a5f00;
+}
+
 .portal-layout {
   min-height: 100vh;
   display: flex;
@@ -90,6 +105,12 @@
   padding: var(--cc-space-8) var(--cc-space-6);
 }
 
+/* The layout already sets the content width and gutter; pages add none of their own. */
+.portal-main > .cc-page {
+  max-width: none;
+  padding: 0;
+}
+
 .portal-footer {
   padding: var(--cc-space-4) var(--cc-space-6);
   text-align: center;
@@ -131,6 +152,8 @@
 }
 
 .portal-card-option {
+  font: inherit;
+  color: inherit;
   padding: var(--cc-space-6);
   background: var(--cc-bg-elevated);
   border: 2px solid var(--cc-border);
@@ -152,9 +175,12 @@
   background: var(--cc-primary-subtle);
 }
 
-.portal-card-option h3 {
+.portal-card-option h3,
+.portal-card-option__title {
+  display: block;
   margin: var(--cc-space-3) 0 var(--cc-space-1);
   font-size: var(--cc-text-lg);
+  font-weight: 700;
 }
 
 .portal-card-option p {
@@ -163,10 +189,32 @@
   color: var(--cc-text-secondary);
 }
 
+.portal-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.portal-steps {
+  margin-bottom: var(--cc-space-5, 20px);
+}
+
+.portal-steps__label {
+  margin: 0 0 var(--cc-space-2);
+  font-size: var(--cc-text-sm);
+  font-weight: 600;
+  color: var(--cc-text-secondary);
+}
+
 .portal-step-indicator {
   display: flex;
   gap: var(--cc-space-2);
-  margin-bottom: var(--cc-space-6);
 }
 
 .portal-step {
@@ -184,22 +232,63 @@
   background: var(--cc-success);
 }
 
+.time-slot-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-6);
+}
+
+.time-slot-day__title {
+  margin: 0 0 var(--cc-space-3);
+  font-size: var(--cc-text-base);
+  font-weight: 600;
+}
+
+.time-slot-empty {
+  margin: 0;
+  color: var(--cc-text-secondary);
+}
+
 .time-slot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
   gap: var(--cc-space-3);
 }
 
 .time-slot {
-  padding: var(--cc-space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--cc-space-2) var(--cc-space-3);
   text-align: center;
+  color: var(--cc-text);
   background: var(--cc-bg-elevated);
   border: 1px solid var(--cc-border);
   border-radius: var(--cc-radius-md);
   cursor: pointer;
-  transition: all var(--cc-transition);
+  transition:
+    background var(--cc-transition),
+    border-color var(--cc-transition),
+    color var(--cc-transition);
   font-family: var(--cc-font-body);
   font-size: var(--cc-text-sm);
+}
+
+.time-slot__time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-slot__provider {
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-secondary);
+}
+
+.time-slot--selected .time-slot__provider {
+  color: inherit;
 }
 
 .time-slot:hover:not(:disabled) {
@@ -227,18 +316,349 @@
 .portal-actions {
   display: flex;
   justify-content: space-between;
+  gap: var(--cc-space-3);
   margin-top: var(--cc-space-6);
 }
 
-.confirmation-icon {
-  width: 64px;
-  height: 64px;
+.portal-actions--start {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.portal-muted {
+  margin: 0;
+  color: var(--cc-text-secondary);
+}
+
+.portal-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--cc-primary);
+}
+
+/* Booking confirmation */
+.portal-confirmation {
+  text-align: center;
+}
+
+.portal-confirmation__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
   margin: 0 auto var(--cc-space-4);
+  color: var(--cc-text-inverse);
   background: var(--cc-success);
-  border-radius: 50%;
+  border-radius: var(--cc-radius-full);
+}
+
+.portal-confirmation__mark svg {
+  width: 28px;
+  height: 28px;
+}
+
+.portal-confirmation h1 {
+  margin: 0 0 var(--cc-space-2);
+  font-size: var(--cc-text-2xl);
+}
+
+.portal-confirmation .portal-muted {
+  max-width: 44ch;
+  margin: 0 auto var(--cc-space-6);
+}
+
+.portal-summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--cc-space-2) var(--cc-space-4);
+  margin: 0;
+  text-align: start;
+}
+
+.portal-summary dt {
+  color: var(--cc-text-secondary);
+}
+
+.portal-summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Paperwork reminder on a visit: a full tinted panel, not a side stripe. */
+.cc-card.portal-notice {
+  background: var(--cc-warning-subtle);
+  border: 1px solid var(--cc-warning);
+  border-radius: var(--cc-radius-lg);
+}
+
+.portal-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-checklist li {
   display: flex;
   align-items: center;
+  gap: var(--cc-space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.portal-checklist li:last-child {
+  border-bottom: 0;
+}
+
+.portal-checklist__state {
+  color: var(--cc-text-secondary);
+  font-size: var(--cc-text-sm);
+}
+
+.portal-checklist__state--done {
+  color: var(--cc-success-text);
+  font-weight: 600;
+}
+
+.portal-checklist__action {
+  margin-left: auto;
+}
+
+/* Primary cell of a clickable table row: the keyboard and screen-reader path to the detail page. */
+.portal-row-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.portal-row-link:hover,
+.portal-row-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Touch: every control is at least 44px tall. */
+@media (pointer: coarse) {
+  .portal-layout .cc-button,
+  .portal-layout .cc-input,
+  .portal-layout .cc-select,
+  .portal-layout .cc-date-picker__input,
+  .portal-nav__link {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal-header {
+    padding: var(--cc-space-3) var(--cc-space-4) 0;
+    row-gap: var(--cc-space-2);
+  }
+
+  /* Brand and account on one row; the nav becomes a single scrollable row beneath. */
+  .portal-header__domain,
+  .portal-header__name {
+    display: none;
+  }
+
+  .portal-nav {
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--cc-space-4));
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-inline: calc(-1 * var(--cc-space-4));
+    padding: 0 var(--cc-space-4) var(--cc-space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .portal-nav__link {
+    flex: none;
+  }
+
+  .portal-main {
+    padding: var(--cc-space-6) var(--cc-space-4);
+  }
+
+  .portal-main .cc-page-header {
+    flex-direction: column;
+  }
+
+  .portal-hero {
+    margin-bottom: var(--cc-space-6);
+  }
+
+  .portal-hero h1 {
+    font-size: var(--cc-text-2xl);
+  }
+
+  .portal-hero p {
+    font-size: var(--cc-text-base);
+  }
+
+  /* Primary action first and full width, in reach of the thumb. */
+  .portal-actions {
+    flex-direction: column-reverse;
+  }
+
+  /* Start-aligned rows list the main action first; keep that order when stacked. */
+  .portal-actions--start {
+    flex-direction: column;
+  }
+
+  .portal-actions > .cc-button {
+    width: 100%;
+  }
+
+  .portal-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cc-space-3);
+  }
+
+  .portal-card-option {
+    padding: var(--cc-space-4);
+  }
+}
+
+/* Booking review summary */
+.portal-review {
+  margin: 0;
+}
+
+.portal-review__row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  gap: var(--cc-space-3);
+  align-items: baseline;
+  padding: var(--cc-space-3) 0;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.portal-review__row:first-child {
+  padding-top: 0;
+}
+
+.portal-review__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.portal-review dt {
+  color: var(--cc-text-secondary);
+}
+
+.portal-review dd {
+  margin: 0;
+  color: var(--cc-text);
+  font-weight: 600;
+}
+
+.portal-review .portal-review__change {
+  font-weight: 400;
+}
+
+.portal-review__change a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cc-primary);
+}
+
+.portal-actions--center {
   justify-content: center;
-  color: white;
-  font-size: 32px;
+  flex-wrap: wrap;
+}
+
+.portal-section-title {
+  margin: 0 0 var(--cc-space-3);
+  font-size: var(--cc-text-lg);
+}
+
+/* Inline badge after a row link (unread count, abnormal flag). */
+.portal-row-link + .cc-badge {
+  margin-left: var(--cc-space-2);
+}
+
+.portal-cell-muted {
+  color: var(--cc-text-muted);
+  font-size: var(--cc-text-sm);
+}
+
+/* Message thread bubbles */
+.portal-message {
+  align-self: flex-start;
+  max-width: min(85%, 60ch);
+  background: var(--cc-bg-elevated);
+}
+
+.portal-message--mine {
+  align-self: flex-end;
+  background: var(--cc-primary-subtle);
+}
+
+.portal-message__meta {
+  margin: 0 0 var(--cc-space-2);
+  font-size: var(--cc-text-xs);
+  color: var(--cc-text-muted);
+}
+
+.portal-message__body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.portal-reply {
+  margin-top: var(--cc-space-6);
+}
+
+/* Virtual visit */
+.portal-waiting__status {
+  margin: 0 0 var(--cc-space-5);
+  text-align: center;
+  font-size: var(--cc-text-lg);
+}
+
+.portal-video {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--cc-space-3);
+}
+
+.portal-video__tile {
+  margin: 0;
+  display: grid;
+  gap: var(--cc-space-2);
+}
+
+.portal-video__tile video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--cc-radius-md, 8px);
+  background: #111;
+  object-fit: cover;
+}
+
+.portal-video__tile figcaption {
+  font-size: var(--cc-text-sm);
+  color: var(--cc-text-secondary);
+}
+
+.portal-person {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-2);
+}
+
+.portal-next-visit {
+  margin-bottom: var(--cc-space-6);
+}
+
+/* Links inside the "before you confirm" alert inherit the alert's text colour. */
+.portal-missing {
+  margin: var(--cc-space-2) 0 0;
+  padding-left: var(--cc-space-5);
+}
+
+.portal-missing a {
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 2px;
 }

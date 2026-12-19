@@ -4,10 +4,8 @@ import { api, type PortalLabResultDetail } from '@careconnect/api-client';
 import {
   Alert,
   Badge,
-  Breadcrumb,
   Button,
   Card,
-  CardContent,
   PageLoading,
   Table,
   TableBody,
@@ -37,8 +35,8 @@ export function TestResultDetailPage() {
   if (loading) return <PageLoading label="Loading result…" />;
   if (!detail) {
     return (
-      <PortalPage title="Test Result">
-        <p style={{ color: 'var(--cc-danger)' }}>{error || 'Result not found'}</p>
+      <PortalPage breadcrumbs={[{ label: 'Test results', href: '/results' }, { label: 'Result' }]} title="Test result">
+        <Alert variant="error">{error || 'We couldn’t find this result.'}</Alert>
         <Button variant="ghost" onClick={() => navigate('/results')}>
           Back to results
         </Button>
@@ -50,10 +48,10 @@ export function TestResultDetailPage() {
 
   return (
     <PortalPage
+      breadcrumbs={[{ label: 'Test results', href: '/results' }, { label: detail.testName }]}
       title={detail.testName}
       subtitle={`Ordered ${new Date(detail.orderedAt).toLocaleDateString()} · ${detail.providerName}`}
     >
-      <Breadcrumb items={[{ label: 'Test results', href: '/results' }, { label: detail.testName }]} />
       {hasAbnormal && (
         <Alert variant="warning">
           One or more values are outside the normal range. Your provider may contact you to discuss next steps.
@@ -84,13 +82,10 @@ export function TestResultDetailPage() {
         </Table>
       </Card>
       {detail.results[0]?.resultedAt && (
-        <Card padding="md">
-          <CardContent>
-            <p style={{ margin: 0, fontSize: 'var(--cc-text-sm)', color: 'var(--cc-text-secondary)' }}>
-              Resulted on {new Date(detail.results[0].resultedAt).toLocaleString()}
-            </p>
-          </CardContent>
-        </Card>
+        <p className="portal-muted">
+          Resulted on{' '}
+          {new Date(detail.results[0].resultedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+        </p>
       )}
       <Button variant="ghost" onClick={() => navigate('/results')}>
         Back to all results

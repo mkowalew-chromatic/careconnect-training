@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@careconnect/api-client';
 import { AppointmentSummaryCard, type AppointmentSummary } from '../components/AppointmentSummaryCard';
 import { useNavigate } from 'react-router-dom';
+import { PortalIcon, type PortalIconName } from '../components/PortalIcon';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -40,17 +41,22 @@ export function HomePage() {
     };
   }, []);
 
-  const cards = [
-    { icon: '🏥', title: 'Book Appointment', desc: 'Choose in-person or virtual care', path: '/book/service' },
-    { icon: '💻', title: 'Virtual Visit', desc: 'See a provider from home', path: '/book?mode=virtual' },
-    { icon: '🚶', title: 'Walk-In', desc: 'Register for urgent care', path: '/walk-in' },
-    { icon: '📋', title: 'My Visits', desc: 'Upcoming and past appointments', path: '/visits' },
-    { icon: '💊', title: 'Medications', desc: 'View prescriptions and request refills', path: '/medications' },
-    { icon: '🧪', title: 'Test Results', desc: 'Lab and diagnostic results', path: '/results' },
-    { icon: '✉️', title: 'Messages', desc: 'Secure messaging with your care team', path: '/messages' },
-    { icon: '💳', title: 'Pay Bills', desc: 'View balance and pay online', path: '/bills' },
-    { icon: '🔄', title: 'Request Refill', desc: 'Submit a medication refill request', path: '/medications/refill' },
-    { icon: '👨‍👩‍👧', title: 'My Patients', desc: 'Manage family members on your account', path: '/my-patients' },
+  const cards: { icon: PortalIconName; title: string; desc: string; path: string }[] = [
+    { icon: 'calendar', title: 'Book a visit', desc: 'Choose in-person or virtual care', path: '/book/service' },
+    { icon: 'video', title: 'Virtual visit', desc: 'See a provider from home', path: '/book/service/virtual' },
+    { icon: 'walkIn', title: 'Walk-in', desc: 'Register for urgent care', path: '/walk-in' },
+    { icon: 'visits', title: 'My visits', desc: 'Upcoming and past appointments', path: '/visits' },
+    { icon: 'pill', title: 'Medications', desc: 'View prescriptions and request refills', path: '/medications' },
+    { icon: 'flask', title: 'Test results', desc: 'Lab and diagnostic results', path: '/results' },
+    { icon: 'mail', title: 'Messages', desc: 'Secure messaging with your care team', path: '/messages' },
+    { icon: 'card', title: 'Pay bills', desc: 'View balance and pay online', path: '/bills' },
+    {
+      icon: 'refill',
+      title: 'Request a refill',
+      desc: 'Submit a medication refill request',
+      path: '/medications/refill',
+    },
+    { icon: 'family', title: 'My patients', desc: 'Manage family members on your account', path: '/my-patients' },
   ];
 
   return (
@@ -61,17 +67,18 @@ export function HomePage() {
       </div>
 
       {nextVisit && (
-        <AppointmentSummaryCard
-          appointment={nextVisit}
-          onViewVisit={(id) => navigate(`/visits/${encodeURIComponent(id)}`)}
-          style={{ marginBottom: 'var(--cc-space-6)' }}
-        />
+        <div className="portal-next-visit">
+          <AppointmentSummaryCard
+            appointment={nextVisit}
+            onViewVisit={(id) => navigate(`/visits/${encodeURIComponent(id)}`)}
+          />
+        </div>
       )}
       <div className="portal-cards">
         {cards.map((c) => (
           <button key={c.path} type="button" className="portal-card-option" onClick={() => navigate(c.path)}>
-            <span style={{ fontSize: '2rem' }}>{c.icon}</span>
-            <h3>{c.title}</h3>
+            <PortalIcon name={c.icon} />
+            <span className="portal-card-option__title">{c.title}</span>
             <p>{c.desc}</p>
           </button>
         ))}

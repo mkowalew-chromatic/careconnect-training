@@ -34,6 +34,7 @@ export function LoginPage() {
 
   return (
     <LoginScreen
+      className="portal-login"
       productName="CareConnect"
       productLabel="PATIENT PORTAL"
       headline="Your health."

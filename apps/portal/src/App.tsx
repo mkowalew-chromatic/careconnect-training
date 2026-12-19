@@ -1,5 +1,5 @@
 import { AuthProvider } from './context/AuthContext';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { PortalLayout } from './layout/PortalLayout';
 import { LoginPage, ProtectedRoute } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
@@ -33,6 +33,12 @@ import {
   StartVirtualVisitPage,
   AiInterviewPage,
 } from './pages/IntakeFlowPages';
+
+/** Paperwork is reviewed on the visit page; this old path sends people there. */
+function PaperworkReviewRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/visits/${id}`} replace />;
+}
 
 export default function App() {
   return (
@@ -74,7 +80,7 @@ export default function App() {
             <Route path="visits/:id/get-ready" element={<GetReadyPage />} />
             <Route path="visits/:id/paperwork" element={<PaperworkPage />} />
             <Route path="visits/:id/paperwork/:questionnaireId" element={<PaperworkPage />} />
-            <Route path="visits/:id/paperwork/review" element={<ReviewPage />} />
+            <Route path="visits/:id/paperwork/review" element={<PaperworkReviewRedirect />} />
             <Route path="visits/:id/telemed" element={<StartVirtualVisitPage />} />
             <Route path="visits/:id/telemed/waiting" element={<TelemedWaitingPage />} />
             <Route path="visits/:id/telemed/video" element={<TelemedVideoPage />} />

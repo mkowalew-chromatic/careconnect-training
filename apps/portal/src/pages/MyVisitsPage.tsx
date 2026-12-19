@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type Appointment } from '@careconnect/api-client';
 import {
@@ -19,7 +19,9 @@ import {
   appointmentStatusBadge,
   formatStatusLabel,
 } from '@careconnect/design-system';
+import { LoadError } from '../components/LoadError';
 import { PortalPage } from '../components/PortalPage';
+import { errorMessage } from '../lib/errors';
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('en-US', {
@@ -34,24 +36,32 @@ function formatDateTime(iso: string): string {
 export function MyVisitsPage() {
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    api.getAppointments().then(setAppointments).catch(console.error);
+  const load = useCallback(() => {
+    setError(null);
+    api
+      .getAppointments()
+      .then(setAppointments)
+      .catch((e) => setError(errorMessage(e)));
   }, []);
+
+  useEffect(load, [load]);
 
   const upcoming = appointments.filter((a) => a.status === 'prebooked' || a.status === 'in-office');
   const past = appointments.filter((a) => a.status === 'completed' || a.status === 'cancelled');
 
   return (
     <PortalPage
-      title="My Visits"
+      title="My visits"
       subtitle="Upcoming and past appointments"
       actions={
         <Button variant="primary" onClick={() => navigate('/book')}>
-          Book New Visit
+          Book a visit
         </Button>
       }
     >
+      {error && <LoadError what="your visits" message={error} onRetry={load} />}
       <div className="cc-grid-auto cc-grid-auto--4">
         <StatCard label="Upcoming" value={upcoming.length} />
         <StatCard label="Completed" value={past.filter((a) => a.status === 'completed').length} />
@@ -59,9 +69,9 @@ export function MyVisitsPage() {
         <StatCard label="Total" value={appointments.length} />
       </div>
       <Divider />
-      <h2 style={{ fontSize: 'var(--cc-text-lg)' }}>Upcoming</h2>
+      <h2 className="portal-section-title">Upcoming</h2>
       {upcoming.length > 0 ? (
-        <Card padding="none" style={{ marginBottom: 'var(--cc-space-6)' }}>
+        <Card padding="none">
           <Table>
             <TableHead>
               <TableRow>
@@ -103,14 +113,14 @@ export function MyVisitsPage() {
           </Table>
         </Card>
       ) : (
-        <Card padding="lg" style={{ marginBottom: 'var(--cc-space-6)' }}>
+        <Card padding="lg">
           <CardContent>
-            <p style={{ margin: 0, color: 'var(--cc-text-muted)' }}>No upcoming visits.</p>
+            <p className="portal-muted">No upcoming visits.</p>
           </CardContent>
         </Card>
       )}
       <Divider />
-      <h2 style={{ fontSize: 'var(--cc-text-lg)' }}>Past Visits</h2>
+      <h2 className="portal-section-title">Past visits</h2>
       <Card padding="none">
         <Table>
           <TableHead>
@@ -125,7 +135,7 @@ export function MyVisitsPage() {
             {past.map((appt) => (
               <TableRow key={appt.id}>
                 <TableCell>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="portal-person">
                     {appt.patient && <PatientAvatar patient={appt.patient} size="sm" />}
                     {appt.patient ? `${appt.patient.firstName} ${appt.patient.lastName}` : 'Patient'}
                   </div>
