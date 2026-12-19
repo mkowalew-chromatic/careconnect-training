@@ -4,7 +4,22 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Expo packages and React Native are released in lockstep with the Expo SDK.
+    # A major bump of one of them alone breaks the app (for example expo-router 59
+    # on SDK 57), so SDK upgrades are done on purpose with `npx expo install --fix`.
+    ignore:
+      - dependency-name: 'expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-native'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
+      expo:
+        patterns: ['expo', 'expo-*', '@expo/*']
+        update-types: [minor, patch]
       storybook:
         patterns: ['storybook*', '@storybook/*']
       tooling:
