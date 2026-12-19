@@ -22,12 +22,12 @@ export function seedDatabase() {
   const hash = bcrypt.hashSync(password, 10);
 
   const users = [
-    { id: uuid(), email: 'admin@se-tools.net', first: 'Admin', last: 'User', role: 'Administrator' },
-    { id: uuid(), email: 'dr.chen@se-tools.net', first: 'Sarah', last: 'Chen', role: 'Provider' },
-    { id: uuid(), email: 'dr.torres@se-tools.net', first: 'Michael', last: 'Torres', role: 'Provider' },
-    { id: uuid(), email: 'staff@se-tools.net', first: 'Lisa', last: 'Wong', role: 'Staff' },
-    { id: uuid(), email: 'billing@se-tools.net', first: 'Rita', last: 'Alvarez', role: 'Billing' },
-    { id: uuid(), email: 'manager@se-tools.net', first: 'James', last: 'Patel', role: 'Manager' },
+    { id: uuid(), email: 'admin@example.com', first: 'Admin', last: 'User', role: 'Administrator' },
+    { id: uuid(), email: 'dr.chen@example.com', first: 'Sarah', last: 'Chen', role: 'Provider' },
+    { id: uuid(), email: 'dr.torres@example.com', first: 'Michael', last: 'Torres', role: 'Provider' },
+    { id: uuid(), email: 'staff@example.com', first: 'Lisa', last: 'Wong', role: 'Staff' },
+    { id: uuid(), email: 'billing@example.com', first: 'Rita', last: 'Alvarez', role: 'Billing' },
+    { id: uuid(), email: 'manager@example.com', first: 'James', last: 'Patel', role: 'Manager' },
   ];
 
   for (const u of users) {
@@ -96,10 +96,7 @@ export function seedDatabase() {
     const year = 1960 + ((i * 7) % 40);
     const first = FIRST[i % 6];
     const last = LAST[i % 6];
-    const portalEmail =
-      i < 2
-        ? `${first.toLowerCase()}.${last.toLowerCase()}@se-tools.net`
-        : `${first.toLowerCase()}.${last.toLowerCase()}@example.com`;
+    const portalEmail = `${first.toLowerCase()}.${last.toLowerCase()}@example.com`;
     execute(
       `INSERT INTO patients (id, first_name, last_name, date_of_birth, gender, phone, email, address_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       uuid(),
@@ -134,7 +131,7 @@ export function seedDatabase() {
 
   const demoPatients = queryAll('SELECT id, first_name, last_name FROM patients ORDER BY created_at LIMIT 2');
   for (const p of demoPatients) {
-    const email = `${String(p.first_name).toLowerCase()}.${String(p.last_name).toLowerCase()}@se-tools.net`;
+    const email = `${String(p.first_name).toLowerCase()}.${String(p.last_name).toLowerCase()}@example.com`;
     execute(
       'INSERT INTO users (id, email, password_hash, first_name, last_name, role, patient_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
       uuid(),

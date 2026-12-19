@@ -10,7 +10,7 @@ npm run android --workspace=@careconnect/portal-mobile
 ```
 
 Install Xcode for the iOS simulator or Android Studio for the Android emulator.
-Sign in as `alice.smith@se-tools.net` with the demo password `CareConnect1!`.
+Sign in as `alice.smith@example.com` with the demo password `CareConnect1!`.
 
 The app uses `http://127.0.0.1:5500/api` on iOS and
 `http://10.0.2.2:5500/api` on the Android emulator. Both reach the API on the

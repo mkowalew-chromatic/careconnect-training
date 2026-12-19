@@ -30,7 +30,7 @@ function PortalChrome({ children }: { children: ReactNode }) {
     <div className="cc-visit-planning">
       <header className="cc-visit-planning__header">
         <CareConnectLogo />
-        <span className="cc-visit-planning__domain">se-tools.net</span>
+        <span className="cc-visit-planning__domain">example.com</span>
         <nav className="cc-visit-planning__nav" aria-label="Patient portal">
           {portalNav.map((label) => (
             <span
@@ -52,7 +52,7 @@ function PortalChrome({ children }: { children: ReactNode }) {
       </header>
       {children}
       <footer className="cc-visit-planning__footer">
-        <p>© 2026 CareConnect · se-tools.net · Demo Environment</p>
+        <p>© 2026 CareConnect · example.com · Demo Environment</p>
       </footer>
     </div>
   );

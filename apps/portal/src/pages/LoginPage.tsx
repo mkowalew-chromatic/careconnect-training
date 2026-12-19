@@ -6,7 +6,7 @@ import { version as portalVersion } from '../../package.json';
 
 // Seeded demo account, prefilled in every build so the team only needs the password.
 // The password stays dev-only: deployed environments set their own SEEDED_PASSWORD.
-const DEMO_EMAIL = 'alice.smith@se-tools.net';
+const DEMO_EMAIL = 'alice.smith@example.com';
 
 export function LoginPage() {
   const { login, user } = useAuth();
@@ -57,7 +57,7 @@ export function LoginPage() {
       loading={loading}
       emailPlaceholder={DEMO_EMAIL}
       demoHint={import.meta.env.DEV ? `${DEMO_EMAIL} / CareConnect1!` : DEMO_EMAIL}
-      footerNote="Demo environment — se-tools.net"
+      footerNote="Demo environment — example.com"
       appVersion={portalVersion}
       designSystemVersion={DESIGN_SYSTEM_VERSION}
     />

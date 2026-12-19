@@ -19,7 +19,7 @@ export const EHRNavigation: Story = {
     return (
       <Navbar
         logo={<CareConnectLogo />}
-        domain="se-tools.net"
+        domain="example.com"
         items={[
           { id: 'tracking-board', label: 'Tracking Board' },
           { id: 'patients', label: 'Patients' },
@@ -39,7 +39,7 @@ export const Hover: Story = {
   render: () => (
     <Navbar
       logo={<CareConnectLogo />}
-      domain="se-tools.net"
+      domain="example.com"
       items={[
         { id: 'tracking-board', label: 'Tracking Board' },
         { id: 'patients', label: 'Patients' },
@@ -57,7 +57,7 @@ export const Active: Story = {
   render: () => (
     <Navbar
       logo={<CareConnectLogo />}
-      domain="se-tools.net"
+      domain="example.com"
       items={[
         { id: 'tracking-board', label: 'Tracking Board' },
         { id: 'patients', label: 'Patients' },

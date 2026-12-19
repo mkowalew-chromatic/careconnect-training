@@ -23,12 +23,12 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {};
 // Snapshots are shared beyond the team, so stories never carry the real
 // seeded demo password; the field is masked anyway.
-export const Filled: Story = { args: { email: 'alice.smith@se-tools.net', password: 'not-the-password' } };
+export const Filled: Story = { args: { email: 'alice.smith@example.com', password: 'not-the-password' } };
 export const SigningIn: Story = { args: { ...Filled.args, loading: true } };
 export const WrongRole: Story = {
-  args: { email: 'admin@se-tools.net', password: 'not-the-password', error: 'Please sign in with a patient account' },
+  args: { email: 'admin@example.com', password: 'not-the-password', error: 'Please sign in with a patient account' },
 };
-export const WithDemoHint: Story = { args: { demoHint: 'alice.smith@se-tools.net / (seeded password)' } };
+export const WithDemoHint: Story = { args: { demoHint: 'alice.smith@example.com / (seeded password)' } };
 
 export const Interactive: Story = {
   render: function Render(args) {

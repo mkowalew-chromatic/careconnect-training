@@ -56,10 +56,10 @@ Each trainee connects their own training project. The starter has no Chromatic c
 
 After installing dependencies, run `npm run dev` to see the components in the staff and patient apps. Each teammate has a separate local SQLite database.
 
-| Open                                    | Training account           |
-| --------------------------------------- | -------------------------- |
-| [Staff EHR](http://localhost:4000)      | `admin@se-tools.net`       |
-| [Patient portal](http://localhost:4001) | `alice.smith@se-tools.net` |
+| Open                                    | Training account          |
+| --------------------------------------- | ------------------------- |
+| [Staff EHR](http://localhost:4000)      | `admin@example.com`       |
+| [Patient portal](http://localhost:4001) | `alice.smith@example.com` |
 
 The seeded accounts use the demo password `CareConnect1!`. The API starts at
 `http://127.0.0.1:5500` and seeds `apps/api/data/careconnect.db` on its first run.
@@ -75,19 +75,19 @@ npm run ios --workspace=@careconnect/portal-mobile
 npm run android --workspace=@careconnect/portal-mobile
 ```
 
-Sign in as `alice.smith@se-tools.net`. The simulator uses the same local
+Sign in as `alice.smith@example.com`. The simulator uses the same local
 database as the web apps. See [Expo setup](apps/portal-mobile/README.md) for
 simulator prerequisites, phones, and custom API ports.
 
 ## Try these workflows
 
 - Book a visit as Alice in the portal. Open the EHR and find it on the Tracking Board. Check in the patient and open the encounter.
-- Use `billing@se-tools.net` to practice claims, ERAs, and patient balances. Sign in as `manager@se-tools.net` to see the read-only Billing view.
+- Use `billing@example.com` to practice claims, ERAs, and patient balances. Sign in as `manager@example.com` to see the read-only Billing view.
 - Open the patient’s visits or messages in Expo to see changes saved by the web apps during the session.
 
-Other seeded staff accounts include `staff@se-tools.net`,
-`dr.chen@se-tools.net`, and `dr.torres@se-tools.net`. The second seeded patient
-is `bob.johnson@se-tools.net`. Use fictitious data for practice.
+Other seeded staff accounts include `staff@example.com`,
+`dr.chen@example.com`, and `dr.torres@example.com`. The second seeded patient
+is `bob.johnson@example.com`. Use fictitious data for practice.
 
 ## Start with fresh demo data
 

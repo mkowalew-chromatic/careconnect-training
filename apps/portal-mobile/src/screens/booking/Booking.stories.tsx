@@ -19,7 +19,7 @@ const filled: BookingDraft = {
   lastName: 'Smith',
   dateOfBirth: '1988-04-12',
   phone: '(555) 010-2231',
-  email: 'alice.smith@se-tools.net',
+  email: 'alice.smith@example.com',
 };
 
 const meta = {

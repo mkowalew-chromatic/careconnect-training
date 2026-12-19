@@ -11,7 +11,7 @@ function ensurePatientPortalUsers() {
   // db:migrate must run before this function is called against a fresh DB.
   const patients = queryAll('SELECT id, first_name, last_name FROM patients ORDER BY created_at LIMIT 2');
   for (const p of patients) {
-    const email = `${String(p.first_name).toLowerCase()}.${String(p.last_name).toLowerCase()}@se-tools.net`;
+    const email = `${String(p.first_name).toLowerCase()}.${String(p.last_name).toLowerCase()}@example.com`;
     const existing = queryOne('SELECT id FROM users WHERE email = ?', email);
     if (!existing) {
       execute(
