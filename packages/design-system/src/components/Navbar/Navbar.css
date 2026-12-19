@@ -176,8 +176,15 @@
   color: var(--cc-text);
 }
 
-/* Logo: an evergreen rounded tile holding a mint circle, and the wordmark in sentence case. */
+/*
+ * Logo: the "Pulse C" mark on an evergreen tile, and the wordmark in sentence case. The tile and
+ * pulse are brand colours, not theme roles: they stay the same in the dark theme (no token holds
+ * them there, since --cc-primary lightens in the dark).
+ */
 .cc-logo {
+  --cc-logo-tile: #0e4d3c;
+  --cc-logo-c: #ffffff;
+  --cc-logo-pulse: #7fe0b4;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -185,37 +192,33 @@
 }
 
 .cc-logo__mark {
-  position: relative;
-  display: inline-block;
+  display: block;
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--cc-primary);
 }
 
-.cc-logo__mark::after {
-  content: '';
-  position: absolute;
-  inset: 29%;
-  border-radius: 50%;
-  background: var(--cc-area-frontdesk);
+.cc-logo__tile {
+  fill: var(--cc-logo-tile);
 }
 
-[data-theme='dark'] .cc-logo__mark::after {
-  background: var(--cc-area-frontdesk-ink);
+.cc-logo__c,
+.cc-logo__pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.cc-logo--sm .cc-logo__mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+.cc-logo__c {
+  stroke: var(--cc-logo-c);
 }
 
-.cc-logo--lg .cc-logo__mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+.cc-logo__pulse {
+  stroke: var(--cc-logo-pulse);
+}
+
+/* On the dark ground the evergreen tile gets a hairline edge so it keeps its shape. */
+[data-theme='dark'] .cc-logo__tile {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 2;
 }
 
 .cc-logo__text {

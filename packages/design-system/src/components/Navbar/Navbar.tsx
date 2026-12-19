@@ -178,14 +178,41 @@ export function Navbar({
   );
 }
 
+/** Rendered mark size in px for each logo size. */
+const logoMarkPx = { sm: 24, md: 30, lg: 40 } as const;
+
 /**
- * The CareConnect mark: an evergreen rounded tile holding a mint circle, beside the wordmark in
- * sentence case. Drawn in CSS so it follows the theme.
+ * The CareConnect "Pulse C" mark on its evergreen tile. At 24px and below it draws the small
+ * mark (heavier strokes, a single pulse peak) so it stays legible in tabs and tight bars.
+ */
+function CareConnectMark({ px }: { px: number }) {
+  const small = px <= 24;
+  return (
+    <svg className="cc-logo__mark" width={px} height={px} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect className="cc-logo__tile" width="48" height="48" rx={small ? 11 : 12} />
+      {small ? (
+        <>
+          <path className="cc-logo__c" d="M32.8 13.2 A14 14 0 1 0 32.8 34.8" strokeWidth="6" />
+          <path className="cc-logo__pulse" d="M20 24 H26 L30.5 15.5 L35 24 H40.5" strokeWidth="5" />
+        </>
+      ) : (
+        <>
+          <path className="cc-logo__c" d="M33.2 14.6 A13 13 0 1 0 33.2 33.4" strokeWidth="4.4" />
+          <path className="cc-logo__pulse" d="M19 24 H25.5 L28.5 17 L32.5 31 L35.3 24 H40" strokeWidth="3.4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * The CareConnect logo: the "Pulse C" mark (a white C opening into a mint heartbeat on an evergreen
+ * tile) beside the wordmark in sentence case. The tile stays evergreen in the dark theme too.
  */
 export function CareConnectLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <div className={clsx('cc-logo', `cc-logo--${size}`)}>
-      <span className="cc-logo__mark" aria-hidden />
+      <CareConnectMark px={logoMarkPx[size]} />
       <span className="cc-logo__text">CareConnect</span>
     </div>
   );
