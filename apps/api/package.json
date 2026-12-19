@@ -23,7 +23,7 @@
     "helmet": "^8",
     "zod": "^4.6.7",
     "express-rate-limit": "^8",
-    "cookie": "^1"
+    "cookie": "^2"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
