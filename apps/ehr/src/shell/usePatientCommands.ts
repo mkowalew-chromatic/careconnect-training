@@ -32,8 +32,8 @@ export function rememberPatient(id: string) {
 }
 
 /**
- * Patient search for the command palette. A query searches the patients API (name or email);
- * an empty query lists the patients recently opened on this device.
+ * Patient search for the command palette. A query searches the patients API (name, MRN, phone
+ * digits, date of birth); an empty query lists the patients recently opened on this device.
  */
 export function usePatientCommands(open: boolean) {
   const [query, setQuery] = useState('');
@@ -77,7 +77,7 @@ export function usePatientCommands(open: boolean) {
   }, [open, trimmed]);
 
   const describe = useCallback(
-    (p: Patient) => [`DOB ${formatDob(p.dateOfBirth)}`, p.phone].filter(Boolean).join(' · '),
+    (p: Patient) => [p.mrn && `MRN ${p.mrn}`, `DOB ${formatDob(p.dateOfBirth)}`, p.phone].filter(Boolean).join(' · '),
     [],
   );
 

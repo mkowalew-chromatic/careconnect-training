@@ -1,42 +1,49 @@
 import type { ReactNode } from 'react';
 import { AppointmentsFilterBar, type AppointmentsFilterBarProps } from '../AppointmentsFilterBar';
-import { AppointmentQueueCard, type AppointmentRowData } from '../AppointmentRow';
-import { DataGrid, type DataGridColumn } from '@careconnect/design-system';
+import { DataGrid, type DataGridColumn, type DataGridRowLinkProps } from '@careconnect/design-system';
 
-export interface TrackingBoardViewProps<T extends AppointmentRowData> {
+export interface TrackingBoardViewProps<T extends { id: string }> {
   filters: AppointmentsFilterBarProps;
-  queueCards: Array<{ title: string; appointments: T[] }>;
+  /** One compact line above the filters, e.g. who is waiting longest. */
+  summary?: ReactNode;
   gridColumns: DataGridColumn<T>[];
   gridRows: T[];
-  onOpen?: (id: string) => void;
-  gridSearchFilter?: (row: T, query: string) => boolean;
+  /** Each row opens this URL; the patient cell renders it as a real link. */
+  getRowHref?: (row: T) => string;
+  renderRowLink?: (props: DataGridRowLinkProps) => ReactNode;
+  emptyMessage?: string;
+  /** Replaces the grid, e.g. for a load error or an empty day. */
+  status?: ReactNode;
   footer?: ReactNode;
 }
 
-export function TrackingBoardView<T extends AppointmentRowData>({
+/** Front-desk board: summary, filters that apply as they change, and one list of visits. */
+export function TrackingBoardView<T extends { id: string }>({
   filters,
-  queueCards,
+  summary,
   gridColumns,
   gridRows,
-  onOpen,
-  gridSearchFilter,
+  getRowHref,
+  renderRowLink,
+  emptyMessage,
+  status,
   footer,
 }: TrackingBoardViewProps<T>) {
   return (
-    <div className="cc-stack cc-stack--lg">
+    <div className="cc-stack">
+      {summary}
       <AppointmentsFilterBar {...filters} />
-      <div className="cc-grid-auto cc-grid-auto--2">
-        {queueCards.map((card) => (
-          <AppointmentQueueCard key={card.title} title={card.title} appointments={card.appointments} onOpen={onOpen} />
-        ))}
-      </div>
-      <DataGrid
-        columns={gridColumns}
-        rows={gridRows}
-        rowKey={(r) => r.id}
-        searchFilter={gridSearchFilter ?? ((r, q) => r.patientName.toLowerCase().includes(q))}
-        onRowClick={onOpen ? (r) => onOpen(r.id) : undefined}
-      />
+      {status ?? (
+        <DataGrid
+          label="Visits"
+          columns={gridColumns}
+          rows={gridRows}
+          rowKey={(r) => r.id}
+          getRowHref={getRowHref}
+          renderRowLink={renderRowLink}
+          emptyMessage={emptyMessage}
+        />
+      )}
       {footer}
     </div>
   );

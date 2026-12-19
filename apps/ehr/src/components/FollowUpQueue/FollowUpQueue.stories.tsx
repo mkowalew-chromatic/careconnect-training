@@ -45,7 +45,7 @@ const tasks: FollowUpItem[] = [
   },
 ];
 const meta: Meta<typeof FollowUpQueue> = {
-  title: 'Clinical/Follow-up Queue',
+  title: 'Clinical/Task Queue',
   component: FollowUpQueue,
   tags: ['autodocs'],
   parameters: { layout: 'padded' },
@@ -78,7 +78,7 @@ function QueueDemo(props: FollowUpQueueProps & { rejectCompletion?: boolean; rej
 export const TeamHandoff: Story = {
   render: (args) => <QueueDemo {...args} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { name: 'Team handoff' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { name: 'Team tasks' })).toBeVisible();
     await expect(canvas.getByText('2 overdue · 1 unassigned')).toBeVisible();
     await expect(canvas.queryByText('Completed reminder')).not.toBeInTheDocument();
   },
@@ -87,7 +87,7 @@ export const ClinicianOwnWork: Story = {
   args: { initialView: 'mine' },
   render: (args) => <QueueDemo {...args} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { name: 'My follow-ups' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { name: 'My tasks' })).toBeVisible();
     await expect(canvas.getByText('Alice Smith')).toBeVisible();
     await expect(canvas.queryByText('Bob Johnson')).not.toBeInTheDocument();
     await expect(canvas.getByText('1 overdue · 0 unassigned')).toBeVisible();
@@ -108,7 +108,7 @@ export const CompleteAndOpenPatient: Story = {
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
     await userEvent.click(row.getByRole('button', { name: 'Open patient' }));
     await expect(canvas.getByText('Opened patient context: patient-alice')).toBeVisible();
-    await userEvent.click(row.getByRole('button', { name: 'Complete follow-up' }));
+    await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
     await expect(canvas.queryByText('Alice Smith')).not.toBeInTheDocument();
     await expect(canvas.getByText('Bob Johnson')).toBeVisible();
   },
@@ -117,8 +117,8 @@ export const CompletionFailed: Story = {
   render: (args) => <QueueDemo {...args} rejectCompletion />,
   play: async ({ canvas, userEvent }) => {
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
-    await userEvent.click(row.getByRole('button', { name: 'Complete follow-up' }));
-    await expect(canvas.getByText('Follow-up was not completed')).toBeVisible();
+    await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
+    await expect(canvas.getByText('Task was not completed')).toBeVisible();
     await expect(canvas.getByText('Alice Smith')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Retry completion' })).toBeEnabled();
   },
@@ -136,15 +136,15 @@ export const NothingOutstanding: Story = {
   args: { items: [] },
   render: (args) => <QueueDemo {...args} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('No open follow-ups in this view.')).toBeVisible();
-    await expect(canvas.queryByRole('button', { name: 'Complete follow-up' })).not.toBeInTheDocument();
+    await expect(canvas.getByText('No open tasks in this view.')).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Complete task' })).not.toBeInTheDocument();
   },
 };
 export const Loading: Story = {
   args: { items: [], loading: true },
   render: (args) => <QueueDemo {...args} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent('Loading follow-ups');
+    await expect(canvas.getByRole('status')).toHaveTextContent('Loading tasks');
   },
 };
 
@@ -152,8 +152,8 @@ export const RetryAfterConnectionRecovers: Story = {
   render: (args) => <QueueDemo {...args} rejectFirstCompletion />,
   play: async ({ canvas, userEvent }) => {
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
-    await userEvent.click(row.getByRole('button', { name: 'Complete follow-up' }));
-    await expect(canvas.getByText('Follow-up was not completed')).toBeVisible();
+    await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
+    await expect(canvas.getByText('Task was not completed')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Retry completion' }));
     await expect(canvas.queryByText('Alice Smith')).not.toBeInTheDocument();
     await expect(canvas.getByText('Bob Johnson')).toBeVisible();
@@ -167,11 +167,26 @@ export const CountsFollowStaffView: Story = {
     await userEvent.click(canvas.getByRole('radio', { name: 'Mine' }));
     await expect(canvas.getByText('1 overdue · 0 unassigned')).toBeVisible();
     const row = within(canvas.getByText('Alice Smith').closest('tr')!);
-    await userEvent.click(row.getByRole('button', { name: 'Complete follow-up' }));
+    await userEvent.click(row.getByRole('button', { name: 'Complete task' }));
     await expect(canvas.getByText('0 overdue · 0 unassigned')).toBeVisible();
-    await expect(canvas.getByText('No open follow-ups assigned to you.')).toBeVisible();
+    await expect(canvas.getByText('No open tasks assigned to you.')).toBeVisible();
     await userEvent.click(canvas.getByRole('radio', { name: 'Team' }));
     await expect(canvas.getByText('1 overdue · 1 unassigned')).toBeVisible();
     await expect(canvas.getByText('Bob Johnson')).toBeVisible();
+  },
+};
+
+// Tasks link to where the work happens; a task with nowhere to go shows no open action.
+export const LinksToTheWork: Story = {
+  args: {
+    getTarget: (item) => (item.patientId === 'patient-alice' ? { href: '#chart-alice', label: 'Open chart' } : null),
+  },
+  render: (args) => <QueueDemo {...args} />,
+  play: async ({ canvas }) => {
+    const alice = within(canvas.getByText('Alice Smith').closest('tr')!);
+    await expect(alice.getByRole('link', { name: /Open chart/ })).toHaveAttribute('href', '#chart-alice');
+    const bob = within(canvas.getByText('Bob Johnson').closest('tr')!);
+    await expect(bob.queryByRole('link')).not.toBeInTheDocument();
+    await expect(bob.queryByRole('button', { name: 'Open patient' })).not.toBeInTheDocument();
   },
 };

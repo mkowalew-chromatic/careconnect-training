@@ -1,4 +1,11 @@
-import type { AuthUser } from '@careconnect/types';
+import type {
+  AllergyEntry,
+  AllergyStatus,
+  AuthUser,
+  EncounterVitalValues,
+  EncounterVitals,
+  PrescriptionInput,
+} from '@careconnect/types';
 
 // `import.meta.env` is Vite's; under React Native's import.meta polyfill it is
 // undefined, and the native app sets an absolute base with configureApiBase().
@@ -91,8 +98,17 @@ export const api = {
 
   getPatient: (id: string) => request<Patient>(`/patients/${id}`),
 
+  getPatientSummary: (id: string) => request<PatientSummary>(`/patients/${id}/summary`),
+
+  /** Existing charts that may be the same person: same DOB and first or last name, or the same phone. */
+  findPatientMatches: (data: { firstName?: string; lastName?: string; dateOfBirth?: string; phone?: string }) => {
+    const q = new URLSearchParams();
+    for (const [key, value] of Object.entries(data)) if (value) q.set(key, value);
+    return request<Patient[]>(`/patients/matches?${q}`);
+  },
+
   createPatient: (data: Partial<Patient> & { firstName: string; lastName: string; dateOfBirth: string }) =>
-    request<{ id: string }>('/patients', { method: 'POST', body: JSON.stringify(data) }),
+    request<{ id: string; mrn?: string }>('/patients', { method: 'POST', body: JSON.stringify(data) }),
 
   createTask: (data: {
     title: string;
@@ -112,6 +128,13 @@ export const api = {
   saveExtendedChart: (encounterId: string, data: ExtendedChart) =>
     request<ExtendedChart>(`/clinical/encounters/${encounterId}/extended-chart`, {
       method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  /** Saves only the sections given; the server merges them into the stored chart. */
+  patchExtendedChart: (encounterId: string, data: Partial<ExtendedChart>) =>
+    request<ExtendedChart>(`/clinical/encounters/${encounterId}/extended-chart`, {
+      method: 'PATCH',
       body: JSON.stringify(data),
     }),
 
@@ -149,6 +172,9 @@ export const api = {
   saveChartData: (encounterId: string, data: Partial<Encounter>) =>
     request<Encounter>(`/encounters/${encounterId}/chart-data`, { method: 'PUT', body: JSON.stringify(data) }),
 
+  recordVitals: (encounterId: string, vitals: EncounterVitalValues) =>
+    request<Encounter>(`/encounters/${encounterId}/vitals`, { method: 'PUT', body: JSON.stringify(vitals) }),
+
   signEncounter: (encounterId: string) =>
     request<Encounter>(`/encounters/${encounterId}/sign`, { method: 'POST', body: '{}' }),
 
@@ -157,6 +183,10 @@ export const api = {
   getKpis: () => request<Kpis>('/reports/kpis'),
 
   checkIn: (id: string) => request<Appointment>(`/appointments/${id}/check-in`, { method: 'POST', body: '{}' }),
+
+  /** Reverse a mistaken check-in while nothing has been charted for the visit. */
+  undoCheckIn: (id: string) =>
+    request<Appointment>(`/appointments/${id}/undo-check-in`, { method: 'POST', body: '{}' }),
 
   cancelAppointment: (id: string) =>
     request<Appointment>(`/appointments/${id}/cancel`, { method: 'PATCH', body: '{}' }),
@@ -196,8 +226,11 @@ export const api = {
 
   getErxOrders: (encounterId: string) => request<ErxOrder[]>(`/erx/encounter/${encounterId}`),
 
-  createErxOrder: (encounterId: string, data: { medication: string; dosage: string; pharmacy?: string }) =>
-    request<{ id: string; status: string }>(`/erx/encounter/${encounterId}`, {
+  createErxOrder: (
+    encounterId: string,
+    data: PrescriptionInput | { medication: string; dosage: string; pharmacy?: string; allergyOverride?: boolean },
+  ) =>
+    request<{ id: string; status: string } & Partial<ErxOrder>>(`/erx/encounter/${encounterId}`, {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -383,6 +416,8 @@ export const api = {
 
 export interface Patient {
   id: string;
+  /** Medical record number, e.g. "CC-000123". */
+  mrn?: string;
   firstName: string;
   lastName: string;
   dateOfBirth: string;
@@ -402,8 +437,26 @@ export interface Appointment {
   scheduledTime: string;
   checkInTime?: string;
   location: string;
+  locationId?: string;
   provider: string;
+  providerId?: string;
   visitType: string;
+}
+
+/** Chart overview assembled from encounters, eRx orders, coverages and bookings. */
+export interface PatientSummary {
+  allergies: string[];
+  problems: string[];
+  medications: Array<{ name: string; dosage?: string; status?: string }>;
+  coverages: Array<{ payerName: string; memberId?: string; rank: number }>;
+  upcomingVisit: {
+    id: string;
+    scheduledTime: string;
+    reasonForVisit: string;
+    serviceMode: string;
+    provider?: string;
+    location?: string;
+  } | null;
 }
 
 export interface Encounter {
@@ -412,12 +465,20 @@ export interface Encounter {
   patientId: string;
   status: string;
   chiefComplaint?: string;
-  vitals?: Record<string, number>;
+  vitals?: EncounterVitals;
+  /** Allergen names only; kept for older consumers. Prefer allergyEntries. */
   allergies?: string[];
+  allergyEntries?: AllergyEntry[];
+  allergyStatus?: AllergyStatus;
+  /** No known drug allergies was explicitly recorded. */
+  nkda?: boolean;
   medications?: string[];
   hpi?: string;
   assessment?: string;
   plan?: string;
+  signedAt?: string;
+  signedBy?: string;
+  signedByName?: string;
 }
 
 export interface TimeSlot {
@@ -432,6 +493,8 @@ export interface TimeSlot {
 }
 
 export interface BookAppointmentPayload {
+  /** An existing chart; when set, the name and date-of-birth fields are ignored. */
+  patientId?: string;
   firstName?: string;
   lastName?: string;
   dateOfBirth?: string;

@@ -10,28 +10,49 @@ const meta: Meta = { title: 'Clinical/Tracking Board', parameters: { layout: 'pa
 export default meta;
 type Story = StoryObj;
 
+const noop = () => {};
+
 export const FullBoard: Story = {
   render: function Render() {
     const [tab, setTab] = useState('all');
+    const rows = sampleAppointments.filter((a) => tab === 'all' || a.status === tab);
     return (
       <TrackingBoardView
+        summary={<p>2 waiting · longest 24 min</p>}
         filters={{
-          dateRange: { from: '2026-08-18', to: '2026-08-21' },
-          onDateRangeChange: () => {},
-          location: 'main',
-          onLocationChange: () => {},
+          date: '2026-08-18',
+          onDateChange: noop,
+          today: '2026-08-18',
+          location: 'all',
+          onLocationChange: noop,
+          locationOptions: [{ value: 'all', label: 'All locations' }],
+          provider: 'all',
+          onProviderChange: noop,
+          providerOptions: [{ value: 'all', label: 'All providers' }],
+          visitType: 'all',
+          onVisitTypeChange: noop,
+          visitTypeOptions: [{ value: 'all', label: 'All visit types' }],
           search: '',
-          onSearchChange: () => {},
+          onSearchChange: noop,
           activeTab: tab,
           onTabChange: setTab,
+          statusTabs: [
+            { id: 'all', label: 'All', count: sampleAppointments.length },
+            {
+              id: 'in-office',
+              label: 'In office',
+              count: sampleAppointments.filter((a) => a.status === 'in-office').length,
+            },
+            {
+              id: 'prebooked',
+              label: 'Prebooked',
+              count: sampleAppointments.filter((a) => a.status === 'prebooked').length,
+            },
+          ],
         }}
-        queueCards={[
-          { title: 'In office', appointments: sampleAppointments.filter((a) => a.status === 'in-office') },
-          { title: 'Upcoming', appointments: sampleAppointments.filter((a) => a.status === 'prebooked') },
-        ]}
         gridColumns={[
           { id: 'patient', header: 'Patient', accessor: (r) => r.patientName, sortValue: (r) => r.patientName },
-          { id: 'time', header: 'Time', accessor: (r) => r.time, sortValue: (r) => r.time },
+          { id: 'time', header: 'Time', accessor: (r) => r.time },
           {
             id: 'status',
             header: 'Status',
@@ -43,16 +64,15 @@ export const FullBoard: Story = {
           },
           {
             id: 'actions',
-            header: 'Actions',
-            hideHeader: true,
+            header: 'Action',
             accessor: () => (
-              <Button size="sm" variant="ghost">
+              <Button size="sm" variant="secondary">
                 Open
               </Button>
             ),
           },
         ]}
-        gridRows={sampleAppointments}
+        gridRows={rows}
       />
     );
   },
