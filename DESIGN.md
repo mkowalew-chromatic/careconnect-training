@@ -279,6 +279,18 @@ Soft and ambient, tinted with the ink (#0F1A17) rather than black. Surfaces most
 
 Softer rounded surfaces throughout, all from the radius scale: 6px for focus rings and tiny plates, 10px for area-sign plates and inputs, 14px for cards and stat cards, 20px for asides such as the "Coming up" card and the native slot picker, 28px only for the single hero, and full pills for buttons, badges, chips, nav and countdowns. Avatars are circles. Never nest one card inside another. Photography is clipped by its rounded panel, never floated loose.
 
+## Logo
+
+The "Pulse C": a white C that opens into a mint heartbeat, on a rounded evergreen tile, beside the "CareConnect" wordmark in Figtree semibold, sentence case. Drawn on a 48-unit grid (`CareConnectLogo` on web, `Logo` / `LogoMark` on native).
+
+- **Full mark (28px and up):** tile radius 12, C stroke 4.4, a two-peak pulse at 3.4. Used for headers, the login panel, app icons and the apple-touch icon.
+- **Small mark (24px and below):** tile radius 11, C stroke 6, a single-peak pulse at 5. Used for favicons, tabs and tiny avatars. Both components switch automatically at 24px (web `sm` is 24px; native `LogoMark size <= 24`).
+- **Colours:** tile evergreen `#0E4D3C`, C white, pulse mint `#7FE0B4`. The tile stays evergreen in the dark theme (where `--cc-primary` lightens) and gains a faint white hairline on dark or evergreen grounds so its edge still reads. The mint has no light-theme token; it matches the dark theme's `--cc-primary-text`.
+- **Clear space:** 25% of the tile on every side (12px around a 48px tile). **Minimum size:** 16px.
+- **App icons:** iOS and the apple-touch icon use a square evergreen field with the C and pulse centred (the platform rounds the corners). The Android adaptive foreground keeps the mark inside the central 66% safe zone over an evergreen background.
+
+**Don't** colour any part of the mark red or coral, recolour the pulse, or set the C and pulse without their tile on busy photographs.
+
 ## Components
 
 ### Buttons
@@ -302,7 +314,7 @@ White, 14px radius, hairline at 70% and `shadow-sm`. Stat cards add a quiet labe
 
 ### Navigation
 
-- **Navbar (web):** wordmark left; places in a pill group on a white floating track; the current place is an ink pill; area places carry a small hue dot; on narrow screens the places move into a rounded floating panel under a menu pill.
+- **Navbar (web):** logo left; places in a pill group on a white floating track; the current place is an ink pill; area places carry a small hue dot; on narrow screens the places move into a rounded floating panel under a menu pill.
 - **Sidebar (EHR):** light column on the ground; the current item is a white rounded tile with a soft shadow; counts are neutral pills; group labels are small muted sentence case.
 
 ### Avatars

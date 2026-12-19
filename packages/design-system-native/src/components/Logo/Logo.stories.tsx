@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { View } from 'react-native';
 import { colors } from '../../tokens/tokens';
-import { Logo } from './Logo';
+import { Logo, LogoMark } from './Logo';
 
 const meta = {
   title: 'Foundations/Logo',
@@ -53,4 +53,18 @@ export const Ink: Story = {
       </View>
     ),
   ],
+};
+
+/** The mark alone: 24pt and below draws the small mark (heavier strokes, one pulse peak). */
+export const MarkSizes: Story = {
+  name: 'Mark sizes',
+  render: () => (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 16 }}>
+      <LogoMark size={16} />
+      <LogoMark size={24} />
+      <LogoMark size={32} />
+      <LogoMark size={48} />
+      <LogoMark size={72} />
+    </View>
+  ),
 };

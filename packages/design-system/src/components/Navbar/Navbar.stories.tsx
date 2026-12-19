@@ -134,3 +134,18 @@ export const PortalWithAreas: Story = {
     />
   ),
 };
+
+/**
+ * The logo at each size. `sm` (24px mark) draws the small mark with heavier strokes and one pulse
+ * peak; `md` (30px) and `lg` (40px) draw the full mark. Switch the toolbar theme to see the tile
+ * stay evergreen on the dark ground.
+ */
+export const Logo: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 24, color: 'var(--cc-text)' }}>
+      <CareConnectLogo size="sm" />
+      <CareConnectLogo size="md" />
+      <CareConnectLogo size="lg" />
+    </div>
+  ),
+};

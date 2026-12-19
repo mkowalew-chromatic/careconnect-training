@@ -48,21 +48,10 @@
   color: var(--cc-text-inverse);
 }
 
-/* On the evergreen panel the mark inverts: a mint tile holding an evergreen circle. */
-.cc-login-screen__brand .cc-logo__mark {
-  background: var(--cc-area-frontdesk);
-}
-
-.cc-login-screen__brand .cc-logo__mark::after {
-  background: var(--cc-primary);
-}
-
-[data-theme='dark'] .cc-login-screen__brand .cc-logo__mark {
-  background: var(--cc-area-frontdesk-ink);
-}
-
-[data-theme='dark'] .cc-login-screen__brand .cc-logo__mark::after {
-  background: var(--cc-primary-subtle);
+/* On the evergreen panel the tile would vanish into its ground: a light hairline keeps its edge. */
+.cc-login-screen__brand .cc-logo__tile {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 2;
 }
 
 .cc-login-screen__product-name {
