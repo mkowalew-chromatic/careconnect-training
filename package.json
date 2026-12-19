@@ -51,7 +51,7 @@
     "eslint": "^10",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "eslint-plugin-react-hooks": "^7",
-    "eslint-plugin-security": "^3",
+    "eslint-plugin-security": "^4",
     "husky": "^9",
     "lint-staged": "^16",
     "nx": "24.1.1",
