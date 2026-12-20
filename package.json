@@ -71,7 +71,9 @@
   },
   "overrides": {
     "qs": "6.17.2",
-    "decode-uri-component": "0.5.1"
+    "decode-uri-component": "0.5.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
   },
   "allowScripts": {
     "nx@24.1.1": true,
