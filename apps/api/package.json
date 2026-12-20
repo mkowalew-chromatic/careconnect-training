@@ -30,7 +30,7 @@
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "nx": {
     "tags": [
