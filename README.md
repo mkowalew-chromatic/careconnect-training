@@ -61,7 +61,9 @@ After installing dependencies, run `npm run dev` to see the components in the st
 | [Staff EHR](http://localhost:4000)      | `admin@example.com`       |
 | [Patient portal](http://localhost:4001) | `alice.smith@example.com` |
 
-The seeded accounts use the demo password `CareConnect1!`. The API starts at
+Both sign-in forms open with the training account already filled in, so select **Sign in**. The
+password field stays masked and cannot be revealed. The seeded accounts use the demo password
+`CareConnect1!` if you type it yourself. Set `DEMO_SIGN_IN=off` for the API to require it. The API starts at
 `http://127.0.0.1:5500` and seeds `apps/api/data/careconnect.db` on its first run.
 Use the same checkout next time to continue the session. Restarting the API signs everyone out. Use synthetic data only.
 

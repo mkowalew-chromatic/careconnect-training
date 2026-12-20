@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { v4 as uuid } from 'uuid';
 import { execute, queryAll, queryOne } from '../db/helpers.js';
 import { authRequired, requireRoles, startSession, revoke, type AuthUser } from '../middleware/auth.js';
+import { seededPassword } from '../db/seeded-password.js';
 
 export const authRouter = Router();
 
@@ -52,6 +53,54 @@ authRouter.post(
     startSession(req, res, mapAuthUser(row));
   },
 );
+/**
+ * The accounts the EHR and Portal login forms arrive prefilled with. Their sign-in forms send the
+ * email alone, and the server checks it against the seeded password, so people sign in without
+ * knowing the password and the browser never receives it.
+ */
+export const DEMO_SIGN_IN_EMAILS = ['admin@example.com', 'alice.smith@example.com'] as const;
+
+const demoLoginSchema = z.object({ email: z.enum(DEMO_SIGN_IN_EMAILS) });
+
+/** The seeded password, or nothing where demo sign-in is off or no password is configured. */
+function demoSignInPassword(): string | undefined {
+  if (process.env.DEMO_SIGN_IN === 'off') return undefined;
+  try {
+    return seededPassword();
+  } catch {
+    return undefined;
+  }
+}
+
+authRouter.post(
+  '/demo-login',
+  rateLimit({
+    windowMs: 60000,
+    limit: 15,
+    skipSuccessfulRequests: true,
+    message: { error: 'Try again in one minute' },
+  }),
+  (req, res) => {
+    const password = demoSignInPassword();
+    const parsed = demoLoginSchema.safeParse(req.body);
+    // Not on the phone (HTTPS) listener: the Expo app signs in with the password.
+    if (!password || req.secure || !parsed.success) {
+      res.status(404).json({ error: 'Demo sign-in is not available. Enter the password.' });
+      return;
+    }
+    const row = queryOne(
+      'SELECT id,email,password_hash,first_name,last_name,role,patient_id FROM users WHERE email=? AND active=1',
+      parsed.data.email,
+    );
+    // Only while the account still has the seeded password: one given its own password keeps it.
+    if (!row || !bcrypt.compareSync(password, String(row.password_hash))) {
+      res.status(401).json({ error: 'This demo account has its own password. Enter it to sign in.' });
+      return;
+    }
+    startSession(req, res, mapAuthUser(row));
+  },
+);
+
 authRouter.post('/logout', (req, res) => {
   revoke(req, res);
   res.json({ ok: true });
