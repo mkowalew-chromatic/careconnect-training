@@ -58,7 +58,7 @@
     "prettier": "^3",
     "secretlint": "^14.1.0",
     "storybook": "11.0.7",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8"
   },
   "lint-staged": {

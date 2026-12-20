@@ -46,7 +46,7 @@
     "@types/react": "^19.3.4",
     "cross-env": "^10.1.0",
     "storybook": "11.0.7",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "nx": {
     "tags": [
