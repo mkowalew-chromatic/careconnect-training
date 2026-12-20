@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { CareConnectLogo, Navbar, type NavItem, type NavbarLinkProps } from '@careconnect/design-system';
 import { PersonAvatar } from '../components/PersonAvatar';
 import { PortalIcon } from '../components/PortalIcon';
+import { CARECONNECT_DOMAIN } from '../environment';
 import '../styles/shared.css';
 import './PortalLayout.css';
 
@@ -136,7 +137,7 @@ export function PortalShell({
           </p>
           <p className="portal-footer__meta">
             &copy; {year} CareConnect
-            {showDemoChrome && ' · example.com · Demo environment'}
+            {showDemoChrome && ` · ${CARECONNECT_DOMAIN} · Demo environment`}
           </p>
         </div>
       </footer>

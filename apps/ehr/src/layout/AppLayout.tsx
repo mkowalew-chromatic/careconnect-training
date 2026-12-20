@@ -12,6 +12,7 @@ import { AppShell } from '../shell/AppShell';
 import type { AppSidebarItem, AppSidebarLinkProps } from '../shell/AppSidebar';
 import { localDateKey, parseTime } from '../components/frontdesk/format';
 import { rememberPatient, usePatientCommands } from '../shell/usePatientCommands';
+import { CARECONNECT_DOMAIN } from '../environment';
 
 interface ShellNavItem extends AppSidebarItem {
   /** Route prefixes that mark this item as the current section. */
@@ -219,7 +220,7 @@ export function AppLayout() {
         items={sidebarItems}
         activeItem={activeNav}
         renderLink={renderRouterLink}
-        domain={import.meta.env.DEV ? 'example.com' : undefined}
+        domain={import.meta.env.DEV ? CARECONNECT_DOMAIN : undefined}
         onSearch={() => setPaletteOpen(true)}
         userMenu={<UserMenu user={user} onSignOut={logout} />}
         locationKey={location.pathname}

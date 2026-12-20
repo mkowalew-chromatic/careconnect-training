@@ -129,6 +129,8 @@ CARECONNECT_DATA_DIR="$PWD/data/session-02" npm run dev
 If the API port is occupied, start the web stack with `PORT=5501 npm run dev`.
 For Expo, set `EXPO_PUBLIC_API_URL` to the matching API URL.
 
+To run the apps against another environment, set its account domain and API port in a root `.env`. See [.env.example](.env.example) for the web and Expo variables.
+
 ## Work on the app
 
 See the [contributor guide](CONTRIBUTING.md) for verification commands, [architecture](ARCHITECTURE.md) for project boundaries and the [design system guide](DESIGN-SYSTEM.md) for component ownership. Read [security guidance](SECURITY.md) before enabling phone access.
