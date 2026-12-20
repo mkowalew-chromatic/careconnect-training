@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
+    // The root .env holds the environment values for both web apps (see .env.example).
+    envDir: path.resolve(__dirname, '../..'),
     plugins: [react()],
     resolve: {
       alias: {
@@ -24,7 +26,7 @@ export default defineConfig(({ mode }) => {
       },
       port: 4000,
       proxy: {
-        '/api': { target: `http://127.0.0.1:${process.env.PORT || 5500}`, changeOrigin: true },
+        '/api': { target: `http://127.0.0.1:${env.PORT || 5500}`, changeOrigin: true },
       },
     },
   };

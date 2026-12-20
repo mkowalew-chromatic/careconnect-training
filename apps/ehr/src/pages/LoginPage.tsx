@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { LoginScreen, PageLoading, DESIGN_SYSTEM_VERSION } from '@careconnect/design-system';
 import { useAuth } from '../context/AuthContext';
+import { CARECONNECT_DOMAIN, SIGN_IN_NOTE } from '../environment';
 import { version as ehrVersion } from '../../package.json';
 // Licensed stand-in photo; provenance in clinic-lobby.jpg.json beside it.
 import clinicLobby from '../assets/photos/clinic-lobby.jpg';
@@ -10,7 +11,7 @@ import clinicLobby from '../assets/photos/clinic-lobby.jpg';
 // The password field holds a stand-in, never the real password: submitting the form unchanged asks
 // the API to sign in to the demo account, which checks it still has the seeded password. The field
 // cannot be revealed. Typing a password signs in as usual.
-const DEMO_EMAIL = 'admin@example.com';
+const DEMO_EMAIL = `admin@${CARECONNECT_DOMAIN}`;
 const DEMO_PASSWORD_STAND_IN = 'demo-sign-in';
 
 /** What the password field holds after an edit: typing over the stand-in starts a fresh password. */
@@ -71,7 +72,7 @@ export function LoginPage() {
       submitLabel="Sign in"
       emailPlaceholder={DEMO_EMAIL}
       demoHint={DEMO_EMAIL}
-      footerNote={import.meta.env.DEV ? 'Local training environment' : undefined}
+      footerNote={SIGN_IN_NOTE}
       appVersion={ehrVersion}
       designSystemVersion={DESIGN_SYSTEM_VERSION}
       image={{ src: clinicLobby, alt: 'A bright, quiet clinic lounge with sofas, plants and tall windows' }}

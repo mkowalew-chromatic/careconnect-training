@@ -3,10 +3,13 @@ import { DESIGN_SYSTEM_NATIVE_VERSION } from '@careconnect/design-system-native'
 import { version as appVersion } from '../package.json';
 import { useAuth } from '../src/auth/AuthContext';
 import { LoginScreen } from '../src/screens/LoginScreen';
+import { CARECONNECT_DOMAIN } from '../src/lib/environment';
+
+const DEMO_EMAIL = `alice.smith@${CARECONNECT_DOMAIN}`;
 
 export default function LoginRoute() {
   const { login } = useAuth();
-  const [email, setEmail] = useState(__DEV__ ? 'alice.smith@example.com' : '');
+  const [email, setEmail] = useState(__DEV__ ? DEMO_EMAIL : '');
   const [password, setPassword] = useState(__DEV__ ? 'CareConnect1!' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,7 +35,7 @@ export default function LoginRoute() {
       onSubmit={submit}
       error={error}
       loading={loading}
-      demoHint={__DEV__ ? 'alice.smith@example.com / CareConnect1!' : undefined}
+      demoHint={__DEV__ ? `${DEMO_EMAIL} / CareConnect1!` : undefined}
       appVersion={appVersion}
       designSystemVersion={DESIGN_SYSTEM_NATIVE_VERSION}
     />

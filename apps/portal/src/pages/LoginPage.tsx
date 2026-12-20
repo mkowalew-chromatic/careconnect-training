@@ -3,13 +3,14 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { LoginScreen, PageLoading, DESIGN_SYSTEM_VERSION } from '@careconnect/design-system';
 import lobbyPhoto from '../assets/photos/clinic-lobby.jpg';
 import { useAuth } from '../context/AuthContext';
+import { CARECONNECT_DOMAIN } from '../environment';
 import { version as portalVersion } from '../../package.json';
 
 // Seeded demo account, prefilled in every build so people sign in without knowing the password.
 // The password field holds a stand-in, never the real password: submitting the form unchanged asks
 // the API to sign in to the demo account, which checks it still has the seeded password. The field
 // cannot be revealed. Typing a password signs in as usual.
-const DEMO_EMAIL = 'alice.smith@example.com';
+const DEMO_EMAIL = `alice.smith@${CARECONNECT_DOMAIN}`;
 const DEMO_PASSWORD_STAND_IN = 'demo-sign-in';
 
 /** What the password field holds after an edit: typing over the stand-in starts a fresh password. */
@@ -70,7 +71,7 @@ export function LoginPage() {
       loading={loading}
       emailPlaceholder={DEMO_EMAIL}
       demoHint={DEMO_EMAIL}
-      footerNote="Demo environment — example.com"
+      footerNote={`Demo environment — ${CARECONNECT_DOMAIN}`}
       appVersion={portalVersion}
       designSystemVersion={DESIGN_SYSTEM_VERSION}
     />
